@@ -1,5 +1,8 @@
 const state = {
   file: null,
+  plainGoal: "",
+  bookType: "illustrated",
+  selectedFormats: new Set(["paperback", "ebook", "localPdf", "localEpub"]),
   text: "",
   metrics: null,
   issues: [],
@@ -12,6 +15,8 @@ const state = {
   requiredOutputs: [],
   exportChecks: [],
   generatedAssets: [],
+  changeLog: [],
+  priceAdvice: null,
   cover: null,
   profile: {
     platform: "kdp",
@@ -156,6 +161,7 @@ Thanks to everyone who believed the map was real.`
 };
 
 const panels = {
+  home: document.querySelector("#homePanel"),
   import: document.querySelector("#importPanel"),
   scan: document.querySelector("#scanPanel"),
   clean: document.querySelector("#cleanPanel"),
@@ -165,20 +171,25 @@ const panels = {
   platform: document.querySelector("#platformPanel"),
   quality: document.querySelector("#qualityPanel"),
   proof: document.querySelector("#proofPanel"),
-  export: document.querySelector("#exportPanel")
+  pricing: document.querySelector("#pricingPanel"),
+  export: document.querySelector("#exportPanel"),
+  publish: document.querySelector("#publishPanel")
 };
 
 const titles = {
+  home: "Start your book",
   import: "Import manuscript",
-  scan: "Scan manuscript",
-  clean: "Review cleanup",
-  structure: "Review book map",
-  assets: "Review images and assets",
-  matter: "Prepare front and back matter",
-  platform: "Select publishing target",
-  quality: "Review manuscript quality",
-  proof: "Proof gate",
-  export: "Generate production assets"
+  scan: "Check manuscript",
+  clean: "Suggested text fixes",
+  structure: "Book parts",
+  assets: "Images, cover and decoration",
+  matter: "Book details",
+  platform: "Publishing plan",
+  quality: "Deep review",
+  proof: "Draft proof",
+  pricing: "Price advice",
+  export: "Files",
+  publish: "Publish guide"
 };
 
 document.querySelectorAll(".step").forEach((button) => {
@@ -186,6 +197,8 @@ document.querySelectorAll(".step").forEach((button) => {
 });
 
 document.querySelector("#fileInput").addEventListener("change", handleFile);
+document.querySelector("#startWizardButton").addEventListener("click", startWizard);
+document.querySelector("#newProjectButton").addEventListener("click", resetProject);
 document.querySelector("#loadCleanSampleButton").addEventListener("click", () => loadSample("clean"));
 document.querySelector("#loadMessySampleButton").addEventListener("click", () => loadSample("messy"));
 document.querySelector("#runScanButton").addEventListener("click", runScan);
@@ -204,13 +217,25 @@ document.querySelector("#downloadProofButton").addEventListener("click", downloa
 document.querySelector("#validateExportButton").addEventListener("click", validateExport);
 document.querySelector("#downloadManifestButton").addEventListener("click", downloadManifest);
 document.querySelector("#downloadEpubButton").addEventListener("click", downloadEpub);
+document.querySelector("#downloadLocalPdfButton").addEventListener("click", downloadLocalPdf);
 document.querySelector("#downloadPrintLayoutButton").addEventListener("click", downloadPrintLayout);
 document.querySelector("#downloadTestPackageButton").addEventListener("click", downloadTestPackage);
 document.querySelector("#resetButton").addEventListener("click", resetProject);
 document.querySelector("#coverFileInput").addEventListener("change", handleCoverFile);
 document.querySelector("#generateTestCoverButton").addEventListener("click", generateTestCover);
+document.querySelector("#createCoverButton").addEventListener("click", createSimpleCover);
+document.querySelector("#createDecorationButton").addEventListener("click", createChapterDecoration);
+document.querySelector("#prepareImagesButton").addEventListener("click", prepareImageNotes);
+document.querySelector("#runPricingButton").addEventListener("click", runPricingAdvisor);
+document.querySelector("#preparePublishingButton").addEventListener("click", preparePublishingGuide);
 ["platformSelect", "formatSelect", "trimSelect", "interiorSelect", "bleedSelect", "ebookLayoutSelect"].forEach((id) => {
   document.querySelector(`#${id}`).addEventListener("change", updateProfileFromForm);
+});
+["plainGoal", "bookTypeSelect", "simplePlatformSelect", "simpleFormatSelect", "simpleImageSelect"].forEach((id) => {
+  document.querySelector(`#${id}`).addEventListener("input", syncSimplePlan);
+});
+document.querySelectorAll(".format-choice").forEach((button) => {
+  button.addEventListener("click", () => toggleFormatChoice(button));
 });
 
 function showPanel(name) {
@@ -223,6 +248,64 @@ function showPanel(name) {
   });
 
   document.querySelector("#panelTitle").textContent = titles[name];
+  renderDashboard();
+  renderNextSteps();
+}
+
+function startWizard() {
+  syncSimplePlan();
+  addChange("Publishing choices saved", describeSimplePlan());
+  showPanel("import");
+}
+
+function syncSimplePlan() {
+  state.plainGoal = document.querySelector("#plainGoal").value.trim();
+  state.bookType = document.querySelector("#bookTypeSelect").value;
+
+  const platform = document.querySelector("#simplePlatformSelect").value;
+  const format = document.querySelector("#simpleFormatSelect").value;
+  const imageMode = document.querySelector("#simpleImageSelect").value;
+
+  document.querySelector("#platformSelect").value = platform === "ingram" ? "ingram" : "kdp";
+  document.querySelector("#formatSelect").value = format;
+  document.querySelector("#interiorSelect").value = imageMode;
+
+  if (state.bookType === "illustrated" || state.bookType === "children") {
+    document.querySelector("#trimSelect").value = "7x10";
+    document.querySelector("#bleedSelect").value = imageMode === "color" ? "bleed" : "none";
+  } else if (state.bookType === "workbook") {
+    document.querySelector("#trimSelect").value = "8.5x11";
+    document.querySelector("#bleedSelect").value = "none";
+  } else {
+    document.querySelector("#trimSelect").value = "6x9";
+    document.querySelector("#bleedSelect").value = "none";
+  }
+
+  if (platform === "local") {
+    state.selectedFormats.add("localPdf");
+    state.selectedFormats.add("localEpub");
+  }
+
+  updateProfileFromForm();
+}
+
+function toggleFormatChoice(button) {
+  const value = button.dataset.formatChoice;
+  if (state.selectedFormats.has(value)) {
+    state.selectedFormats.delete(value);
+  } else {
+    state.selectedFormats.add(value);
+  }
+  button.classList.toggle("is-selected", state.selectedFormats.has(value));
+  renderDashboard();
+  renderFriendlyPlan();
+}
+
+function describeSimplePlan() {
+  const platform = document.querySelector("#simplePlatformSelect").selectedOptions[0].textContent;
+  const format = document.querySelector("#simpleFormatSelect").selectedOptions[0].textContent;
+  const images = document.querySelector("#simpleImageSelect").selectedOptions[0].textContent;
+  return `${format}, ${images}, ${platform}.`;
 }
 
 async function handleFile(event) {
@@ -236,6 +319,25 @@ async function handleFile(event) {
   state.approvals.matter = false;
   state.approvals.platform = false;
   state.approvals.quality = false;
+
+  if (file.name.toLowerCase().endsWith(".pdf")) {
+    state.text = "";
+    state.metrics = {
+      fileName: file.name,
+      fileType: "PDF",
+      wordCount: 0,
+      paragraphCount: 0,
+      characterCount: file.size
+    };
+    state.issues = [blocker("PDF text extraction needed", "PDF upload is part of the product plan. This browser prototype needs a production PDF text-extraction engine before it can safely read and format PDF manuscripts.")];
+    addChange("PDF upload flagged", `${file.name} needs the PDF extraction engine before proofing.`);
+    renderMetadata();
+    renderIssues();
+    renderDashboard();
+    updateReadiness();
+    showPanel("scan");
+    return;
+  }
 
   if (file.name.toLowerCase().endsWith(".docx")) {
     await handleDocxFile(file);
@@ -251,6 +353,7 @@ async function handleFile(event) {
   state.assets = [];
 
   renderMetadata();
+  addChange("Manuscript uploaded", `${file.name} was imported for checking.`);
   runScan();
   showPanel("scan");
 }
@@ -284,6 +387,7 @@ function loadSample(sampleKey) {
   document.querySelector("#qualityText").value = "";
 
   renderMetadata();
+  addChange("Sample manuscript loaded", `${sample.fileName} is ready for checking.`);
   runScan();
   prefillMatterFromSample(sampleKey);
   showPanel("scan");
@@ -843,19 +947,23 @@ function updateProfileFromForm() {
 }
 
 function getRequiredOutputs(profile) {
+  const extras = [];
+  if (state.selectedFormats.has("localPdf")) extras.push("Local PDF proof source");
+  if (state.selectedFormats.has("localEpub")) extras.push("Local EPUB");
+
   if (profile.platform === "kdp" && profile.format === "ebook") {
-    return ["EPUB ebook interior", "Cover image for store display", "Metadata matched to title and author"];
+    return ["EPUB ebook interior", "Cover image for store display", "Metadata matched to title and author", ...extras];
   }
 
   if (profile.platform === "ingram" && profile.format === "ebook") {
-    return ["EPUB 2 or EPUB 3 interior, 100MB or less", "Front cover JPG", "Metadata matched to cover and interior"];
+    return ["EPUB 2 or EPUB 3 interior, 100MB or less", "Front cover JPG", "Metadata matched to cover and interior", ...extras];
   }
 
   if (profile.platform === "kdp") {
-    return ["Print-ready interior PDF", `${profile.format === "hardcover" ? "Hardcover" : "Paperback"} cover PDF`, "Single-page interior file, not spreads"];
+    return ["Print-ready interior PDF", `${profile.format === "hardcover" ? "Hardcover" : "Paperback"} cover PDF`, "Single-page interior file, not spreads", ...extras];
   }
 
-  return ["Print-ready interior PDF", "Print cover PDF", profile.format === "hardcover" ? "Hardcover case or jacket cover assets as required" : "Paperback cover PDF"];
+  return ["Print-ready interior PDF", "Print cover PDF", profile.format === "hardcover" ? "Hardcover case or jacket cover assets as required" : "Paperback cover PDF", ...extras];
 }
 
 function runPlatformChecks(profile) {
@@ -1070,6 +1178,7 @@ function renderMetadata() {
   const metadata = document.querySelector("#fileMetadata");
   if (!state.metrics) {
     metadata.innerHTML = "";
+    renderDashboard();
     return;
   }
 
@@ -1079,6 +1188,7 @@ function renderMetadata() {
     metric("Words", state.metrics.wordCount.toLocaleString()),
     metric("Paragraphs", state.metrics.paragraphCount.toLocaleString())
   ].join("");
+  renderDashboard();
 }
 
 function renderCoverMetadata() {
@@ -1096,10 +1206,143 @@ function renderCoverMetadata() {
     metric("Size", `${Math.ceil(state.cover.size / 1024).toLocaleString()} KB`),
     metric("Dimensions", state.cover.width && state.cover.height ? `${state.cover.width} x ${state.cover.height}` : "Not available")
   ].join("");
+  renderDashboard();
 }
 
 function metric(label, value) {
   return `<div class="metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`;
+}
+
+function renderDashboard() {
+  const title = document.querySelector("#bookTitle")?.value.trim() || inferTitleFromText() || "Untitled book";
+  const author = document.querySelector("#authorName")?.value.trim();
+  const platform = document.querySelector("#simplePlatformSelect")?.selectedOptions[0]?.textContent || "Choose where to publish";
+  const formats = getSelectedFormatLabels();
+  const blockers = getBlockingDecisions();
+  const next = getNextAction();
+
+  setText("#dashboardTitle", title);
+  setText("#dashboardSubtitle", state.metrics ? `${state.metrics.wordCount.toLocaleString()} words${author ? ` by ${author}` : ""}` : "No manuscript uploaded yet");
+  setText("#dashboardFormats", formats || "Not chosen");
+  setText("#dashboardPlatform", platform);
+  setText("#dashboardNextAction", next.title);
+  setText("#dashboardOpenIssues", blockers.length ? `${blockers.length} item${blockers.length === 1 ? "" : "s"} need attention` : "Ready for the next step");
+  setText("#sidebarBookTitle", title);
+  setText("#sidebarBookStatus", next.title);
+  renderChangeLog();
+}
+
+function renderFriendlyPlan() {
+  const friendlyPlan = document.querySelector("#friendlyPlan");
+  if (!friendlyPlan) return;
+
+  const selected = getSelectedFormatLabels() || "No formats selected";
+  const platform = document.querySelector("#simplePlatformSelect").selectedOptions[0].textContent;
+  const bookType = document.querySelector("#bookTypeSelect").selectedOptions[0].textContent;
+  const images = document.querySelector("#simpleImageSelect").selectedOptions[0].textContent;
+  const title = document.querySelector("#bookTitle").value.trim() || "this book";
+
+  friendlyPlan.innerHTML = `
+    <article class="issue pass">
+      <strong>${escapeHtml(title)} will be prepared as ${escapeHtml(selected)}</strong>
+      <p>${escapeHtml(bookType)} for ${escapeHtml(platform)}, with ${escapeHtml(images.toLowerCase())}. PressReady keeps the production details behind this plan unless you open them.</p>
+    </article>
+  `;
+}
+
+function renderNextSteps() {
+  const list = document.querySelector("#nextStepList");
+  if (!list) return;
+
+  const steps = [
+    { key: "home", label: "Describe the book", done: Boolean(state.plainGoal || state.selectedFormats.size) },
+    { key: "import", label: "Upload manuscript", done: Boolean(state.file) },
+    { key: "scan", label: "Check manuscript", done: state.issues.length > 0 },
+    { key: "clean", label: "Approve text fixes", done: state.approvals.cleanup },
+    { key: "structure", label: "Approve book parts", done: state.approvals.structure },
+    { key: "assets", label: "Approve images and cover", done: state.approvals.assets },
+    { key: "matter", label: "Approve book details", done: state.approvals.matter },
+    { key: "proof", label: "Review draft proof", done: getBlockingDecisions().length === 0 },
+    { key: "pricing", label: "Review price advice", done: Boolean(state.priceAdvice) },
+    { key: "export", label: "Prepare files", done: state.generatedAssets.length > 0 }
+  ];
+
+  list.innerHTML = steps.map((step) => `
+    <li class="${step.done ? "is-done" : ""}">
+      <button class="text-button" type="button" data-next-step="${step.key}">${escapeHtml(step.label)}</button>
+    </li>
+  `).join("");
+
+  list.querySelectorAll("[data-next-step]").forEach((button) => {
+    button.addEventListener("click", () => showPanel(button.dataset.nextStep));
+  });
+}
+
+function renderChangeLog() {
+  const list = document.querySelector("#changeLogList");
+  if (!list) return;
+
+  if (state.changeLog.length === 0) {
+    list.innerHTML = `<article class="change-item"><span><strong>No changes yet</strong><small>Actions will appear here as you work.</small></span></article>`;
+    return;
+  }
+
+  list.innerHTML = state.changeLog.slice(0, 6).map((item) => `
+    <article class="change-item">
+      <span>
+        <strong>${escapeHtml(item.title)}</strong>
+        <small>${escapeHtml(item.detail)}</small>
+      </span>
+      <small>${escapeHtml(item.time)}</small>
+    </article>
+  `).join("");
+}
+
+function addChange(title, detail) {
+  state.changeLog.unshift({
+    title,
+    detail,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  });
+  renderChangeLog();
+}
+
+function getSelectedFormatLabels() {
+  const labels = {
+    paperback: "Paperback",
+    ebook: "Ebook",
+    hardcover: "Hardback",
+    localPdf: "Local PDF",
+    localEpub: "Local EPUB"
+  };
+  return Array.from(state.selectedFormats).map((key) => labels[key]).filter(Boolean).join(", ");
+}
+
+function getNextAction() {
+  if (!state.file) return { key: "import", title: "Upload manuscript" };
+  if (!state.approvals.cleanup) return { key: "clean", title: "Approve text fixes" };
+  if (!state.approvals.structure) return { key: "structure", title: "Approve book parts" };
+  if (!state.approvals.assets) return { key: "assets", title: "Check images" };
+  if (!state.approvals.matter) return { key: "matter", title: "Add book details" };
+  if (!state.approvals.platform) return { key: "platform", title: "Approve publishing plan" };
+  if (!state.approvals.quality) return { key: "quality", title: "Run deep review" };
+  if (!state.priceAdvice) return { key: "pricing", title: "Review price advice" };
+  return { key: "export", title: "Prepare files" };
+}
+
+function inferTitleFromText() {
+  const firstLine = (state.text || "").split(/\r?\n/).map((line) => line.trim()).find(Boolean);
+  if (!firstLine || firstLine.length > 80) return "";
+  return titleCase(firstLine);
+}
+
+function titleCase(value) {
+  return value.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+}
+
+function setText(selector, value) {
+  const element = document.querySelector(selector);
+  if (element) element.textContent = value;
 }
 
 function renderIssues() {
@@ -1173,6 +1416,8 @@ function renderPlatformRules() {
   const requiredAssetsList = document.querySelector("#requiredAssetsList");
   const platformRulesList = document.querySelector("#platformRulesList");
   if (!requiredAssetsList || !platformRulesList) return;
+
+  renderFriendlyPlan();
 
   requiredAssetsList.innerHTML = state.requiredOutputs.length
     ? state.requiredOutputs.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
@@ -1336,12 +1581,14 @@ function sampleText(text) {
 
 function approveCleanup() {
   state.approvals.cleanup = Boolean(state.file && state.text);
+  addChange("Text fixes approved", "Suggested cleanup changes were accepted for the draft proof.");
   updateReadiness();
   showPanel("structure");
 }
 
 function approveStructure() {
   state.approvals.structure = state.bookMap.length > 0;
+  addChange("Book parts approved", state.bookMap.length ? `${state.bookMap.length} sections will be used for the table of contents.` : "No sections were detected.");
   updateReadiness();
   showPanel("assets");
 }
@@ -1350,12 +1597,14 @@ function approveAssets() {
   const requiredAssets = state.assets.length;
   const suppliedAssets = document.querySelectorAll("#assetList input[type='checkbox']:checked").length;
   state.approvals.assets = requiredAssets === 0 || suppliedAssets === requiredAssets;
+  addChange("Asset plan reviewed", state.approvals.assets ? "Images, cover and decoration are acceptable for this draft." : "Some image or cover items still need attention.");
   updateReadiness();
   showPanel("matter");
 }
 
 function approveMatter() {
   state.approvals.matter = Boolean(document.querySelector("#bookTitle").value.trim() && document.querySelector("#authorName").value.trim());
+  addChange("Book details reviewed", state.approvals.matter ? "Title and author details are ready for proofing." : "Title and author are still needed.");
   updateReadiness();
   showPanel("platform");
 }
@@ -1363,6 +1612,7 @@ function approveMatter() {
 function approvePlatform() {
   updateProfileFromForm();
   state.approvals.platform = Boolean(state.profile.platform && state.profile.format);
+  addChange("Publishing plan approved", `${getProfileLabel(state.profile)} is the active plan.`);
   updateReadiness();
   showPanel("quality");
 }
@@ -1373,6 +1623,7 @@ function approveQuality() {
   state.qualityFindings = detectQualityFindings(state.cleanedText || state.text);
   const qualityBlockers = state.qualityFindings.filter((finding) => finding.severity === "blocker");
   state.approvals.quality = qualityBlockers.length === 0;
+  addChange("Deep review completed", state.approvals.quality ? "No blocking quality issues remain in this prototype review." : `${qualityBlockers.length} blocking quality issue(s) remain.`);
   renderQualityFindings();
   updateReadiness();
   showPanel("proof");
@@ -1493,11 +1744,16 @@ function generateReport() {
 
 function getProfileLabel(profile) {
   const platform = profile.platform === "kdp" ? "KDP" : "IngramSpark";
-  const format = profile.format.charAt(0).toUpperCase() + profile.format.slice(1);
+  const formatLabels = {
+    ebook: "Ebook",
+    paperback: "Paperback",
+    hardcover: "Hardback"
+  };
+  const format = formatLabels[profile.format] || profile.format;
   if (profile.format === "ebook") {
-    return `${platform} ${format} (${profile.ebookLayout})`;
+    return `${platform} ${format}`;
   }
-  return `${platform} ${format} (${profile.trim}, ${profile.bleed === "bleed" ? "bleed" : "no bleed"})`;
+  return `${platform} ${format}${profile.interior === "color" ? " with colour pages" : ""}`;
 }
 
 function downloadReport() {
@@ -1555,26 +1811,143 @@ function validateExport() {
   updateReadiness();
 }
 
-function downloadEpub() {
-  validateExport();
+function createSimpleCover() {
+  generateTestCover();
+  addGeneratedAsset("Cover concept", "A simple generated test cover was created inside the browser for draft review.");
+  addChange("Cover concept created", "PressReady created a simple cover placeholder for this work.");
+  renderAssets();
+  renderExportStatus();
+}
 
-  if (state.profile.format !== "ebook") {
-    addGeneratedAsset("EPUB", "Skipped because the selected output is print.");
-    renderExportStatus();
-    return;
+function createChapterDecoration() {
+  const label = `chapter decoration ${state.assets.length + 1}`;
+  state.assets.push({
+    id: state.assets.length + 1,
+    type: "decoration",
+    label,
+    status: "Generated in app",
+    detail: "Simple decorative divider created for draft styling. Replace with final artwork before platform upload if needed."
+  });
+  addGeneratedAsset("Decoration", `${label} added to the asset plan.`);
+  addChange("Chapter decoration added", `${label} is available for the draft proof.`);
+  renderAssets();
+  renderExportStatus();
+  updateReadiness();
+}
+
+function prepareImageNotes() {
+  if (state.assets.length === 0) {
+    state.assets.push({
+      id: 1,
+      type: "image",
+      label: "image review checklist",
+      status: "Needs user confirmation",
+      detail: "Confirm image ownership, captions, credits, print quality, and whether each image can be cropped."
+    });
+  }
+  addChange("Image notes prepared", "PressReady added plain-English checks for image ownership, cropping and print quality.");
+  renderAssets();
+  updateReadiness();
+}
+
+function runPricingAdvisor() {
+  const format = state.profile.format;
+  const bookType = state.bookType;
+  const isColour = state.profile.interior === "color";
+  const words = state.metrics?.wordCount || 0;
+  const pages = estimatePageCount();
+  let range = "$4.99-$9.99";
+  const reasons = [];
+
+  if (format === "ebook") {
+    range = bookType === "children" || bookType === "illustrated" ? "$5.99-$12.99" : "$3.99-$8.99";
+    reasons.push("Ebooks usually need a lower entry price than print editions.");
+    reasons.push("The recommendation should later be refreshed with live comparable titles before launch.");
+  } else if (isColour) {
+    range = pages > 160 ? "$18.99-$29.99" : "$14.99-$22.99";
+    reasons.push("Colour print costs are materially higher, so the price needs room for production cost and royalty.");
+    reasons.push("Illustrated books can support a higher price when the cover, images and paper choice feel premium.");
+  } else {
+    range = words > 70000 ? "$12.99-$18.99" : "$9.99-$15.99";
+    reasons.push("Black-and-white paperbacks can usually sit closer to ordinary trade paperback pricing.");
+    reasons.push("Shorter books may need stronger positioning if priced at the top of the range.");
   }
 
-  const hardBlockers = state.exportChecks.filter((check) => check.severity === "blocker");
-  if (hardBlockers.length > 0) {
+  if (state.profile.platform === "ingram") {
+    reasons.push("IngramSpark pricing should leave enough room for wholesale discount and print cost.");
+  } else {
+    reasons.push("KDP pricing should be checked against marketplace minimums, print cost and royalty band before publication.");
+  }
+
+  state.priceAdvice = {
+    range,
+    launch: range.split("-")[0],
+    reasons
+  };
+
+  document.querySelector("#pricingAdvice").innerHTML = `
+    <span class="price-number">${escapeHtml(range)}</span>
+    <p>Use this as a draft launch range. Production pricing should research comparable books live once the final page count and format are known.</p>
+  `;
+  document.querySelector("#pricingReasons").innerHTML = reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("");
+  addChange("Price advice prepared", `Draft range suggested: ${range}.`);
+  renderDashboard();
+  renderNextSteps();
+}
+
+function preparePublishingGuide() {
+  const platform = getProfileLabel(state.profile);
+  document.querySelector("#publishingNowList").innerHTML = [
+    `Prepare the current ${escapeHtml(platform)} file package.`,
+    "Create the checklist and proof report.",
+    "Keep local EPUB/PDF versions available for direct sharing."
+  ].map((item) => `<li>${item}</li>`).join("");
+  document.querySelector("#publishingLaterList").innerHTML = [
+    "Open the publishing platform in your own account.",
+    "Upload the PressReady package and run the platform preview.",
+    "Approve publication only after the final platform preview looks right.",
+    "A future connector can automate allowed account steps, but human publication approval remains the final gate."
+  ].map((item) => `<li>${item}</li>`).join("");
+  addChange("Publishing guide prepared", "Final upload steps were prepared for human approval.");
+}
+
+function downloadEpub() {
+  const blockers = getBlockingDecisions();
+  if (blockers.length > 0) {
     generateReport();
     return;
   }
 
   const files = buildEpubFiles();
+  const missing = validateEpubFiles(files);
+  const xmlErrors = validateEpubXml(files);
+  if (missing.length || xmlErrors.length) {
+    state.exportChecks = [
+      ...missing.map((item) => ruleCheck("EPUB file missing", item, "blocker")),
+      ...xmlErrors.map((item) => ruleCheck("EPUB XML", item, "blocker"))
+    ];
+    renderExportStatus();
+    generateReport();
+    return;
+  }
+
   const zip = createStoredZip(files);
   const fileName = `${slugify(document.querySelector("#bookTitle").value || "pressready-book")}.epub`;
   downloadBlob(fileName, zip, "application/epub+zip");
-  addGeneratedAsset("EPUB", `${fileName} generated. Run EPUBCheck and platform preview before upload.`);
+  addGeneratedAsset("EPUB", `${fileName} generated. Run EPUBCheck and platform preview before platform upload.`);
+  addChange("EPUB generated", fileName);
+  renderExportStatus();
+}
+
+function downloadLocalPdf() {
+  const proof = buildInternalProofHtml().replace(
+    "Internal proof only - not an upload-ready file",
+    "Local reader proof - open in a browser and print to PDF in this prototype"
+  );
+  const fileName = `${slugify(document.querySelector("#bookTitle").value || "pressready-book")}-local-pdf-source.html`;
+  downloadFile(fileName, proof, "text/html");
+  addGeneratedAsset("Local PDF source", `${fileName} generated. Use the browser print dialog to save it as PDF until the production PDF renderer is added.`);
+  addChange("Local PDF source generated", fileName);
   renderExportStatus();
 }
 
@@ -1644,6 +2017,9 @@ function buildPackageManifest() {
     isbn: document.querySelector("#isbnValue").value.trim(),
     language: document.querySelector("#languageSelect").value,
     sourceFile: state.metrics?.fileName || null,
+    plainGoal: state.plainGoal,
+    bookType: state.bookType,
+    selectedFormats: Array.from(state.selectedFormats),
     profile: state.profile,
     metrics: state.metrics,
     cover: state.cover,
@@ -1654,6 +2030,8 @@ function buildPackageManifest() {
     qualityFindings: state.qualityFindings,
     exportChecks: state.exportChecks,
     generatedAssets: state.generatedAssets,
+    changeLog: state.changeLog,
+    priceAdvice: state.priceAdvice,
     finalUploadReady: false,
     finalUploadReadyReason: "This testing build still requires external EPUBCheck, platform preview, PDF rendering/preflight, and cover validation before final upload."
   };
@@ -1681,6 +2059,8 @@ function renderExportStatus() {
 function addGeneratedAsset(type, detail) {
   state.generatedAssets.unshift({ type, detail });
   state.generatedAssets = state.generatedAssets.slice(0, 8);
+  renderDashboard();
+  renderNextSteps();
 }
 
 function buildEpubFiles() {
@@ -2050,16 +2430,19 @@ function updateReadiness() {
 
   if (blockers.length > 0) {
     score.textContent = "Blocked";
-    note.textContent = `${blockers.length} decision${blockers.length === 1 ? "" : "s"} must be resolved before proof export.`;
+    note.textContent = `${blockers.length} decision${blockers.length === 1 ? "" : "s"} must be resolved before files can be prepared.`;
     return;
   }
 
   score.textContent = "Proof ready";
-  note.textContent = "This project is ready for an internal proof in the prototype workflow.";
+  note.textContent = "This project is ready for a draft proof in this test build.";
 }
 
 function resetProject() {
   state.file = null;
+  state.plainGoal = "";
+  state.bookType = "illustrated";
+  state.selectedFormats = new Set(["paperback", "ebook", "localPdf", "localEpub"]);
   state.text = "";
   state.metrics = null;
   state.issues = [];
@@ -2072,7 +2455,17 @@ function resetProject() {
   state.requiredOutputs = [];
   state.exportChecks = [];
   state.generatedAssets = [];
+  state.changeLog = [];
+  state.priceAdvice = null;
   state.cover = null;
+  state.profile = {
+    platform: "kdp",
+    format: "paperback",
+    trim: "7x10",
+    interior: "color",
+    bleed: "bleed",
+    ebookLayout: "reflowable"
+  };
   state.approvals.cleanup = false;
   state.approvals.structure = false;
   state.approvals.assets = false;
@@ -2085,7 +2478,22 @@ function resetProject() {
   document.querySelectorAll("input[type='text'], textarea").forEach((field) => {
     field.value = "";
   });
+  document.querySelector("#bookTypeSelect").value = "illustrated";
+  document.querySelector("#simplePlatformSelect").value = "kdp";
+  document.querySelector("#simpleFormatSelect").value = "paperback";
+  document.querySelector("#simpleImageSelect").value = "color";
+  document.querySelector("#platformSelect").value = "kdp";
+  document.querySelector("#formatSelect").value = "paperback";
+  document.querySelector("#trimSelect").value = "7x10";
+  document.querySelector("#interiorSelect").value = "color";
+  document.querySelector("#bleedSelect").value = "bleed";
+  document.querySelector("#ebookLayoutSelect").value = "reflowable";
+  document.querySelectorAll(".format-choice").forEach((button) => {
+    button.classList.toggle("is-selected", state.selectedFormats.has(button.dataset.formatChoice));
+  });
   document.querySelector("#reportOutput").value = "";
+  document.querySelector("#pricingAdvice").innerHTML = "";
+  document.querySelector("#pricingReasons").innerHTML = "";
 
   updateProfileFromForm();
   renderMetadata();
@@ -2097,8 +2505,11 @@ function resetProject() {
   renderQualityFindings();
   renderCoverMetadata();
   renderExportStatus();
+  renderFriendlyPlan();
+  renderDashboard();
+  renderNextSteps();
   updateReadiness();
-  showPanel("import");
+  showPanel("home");
 }
 
 function escapeHtml(value) {

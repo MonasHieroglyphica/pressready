@@ -4,53 +4,156 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PressReady</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <main class="shell">
-      <aside class="sidebar" aria-label="Project workflow">
+      <aside class="sidebar" aria-label="Book projects">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">PR</div>
           <div>
             <h1>PressReady</h1>
-            <p>Publication readiness desk</p>
+            <p>Plain-English publishing wizard</p>
           </div>
         </div>
 
-        <nav class="steps" aria-label="Production steps">
-          <button class="step is-active" data-step="import">Import</button>
-          <button class="step" data-step="scan">Scan</button>
-          <button class="step" data-step="clean">Clean</button>
-          <button class="step" data-step="structure">Structure</button>
-          <button class="step" data-step="assets">Assets</button>
-          <button class="step" data-step="matter">Matter</button>
-          <button class="step" data-step="platform">Platform</button>
-          <button class="step" data-step="quality">Quality</button>
-          <button class="step" data-step="proof">Proof Gate</button>
-          <button class="step" data-step="export">Export</button>
+        <div class="project-list" aria-label="Books">
+          <div class="sidebar-title">
+            <strong>My books</strong>
+            <button class="text-button" id="newProjectButton" type="button">New</button>
+          </div>
+          <button class="project-card is-active" type="button">
+            <span class="cover-thumb">PR</span>
+            <span>
+              <strong id="sidebarBookTitle">Untitled book</strong>
+              <small id="sidebarBookStatus">Not started</small>
+            </span>
+          </button>
+          <button class="project-card" type="button">
+            <span class="cover-thumb muted">A</span>
+            <span>
+              <strong>Archive sample</strong>
+              <small>Published locally</small>
+            </span>
+          </button>
+        </div>
+
+        <nav class="steps" aria-label="Publishing steps">
+          <button class="step is-active" data-step="home">Start</button>
+          <button class="step" data-step="import">Upload text</button>
+          <button class="step" data-step="scan">Check manuscript</button>
+          <button class="step" data-step="clean">Fix text</button>
+          <button class="step" data-step="structure">Book parts</button>
+          <button class="step" data-step="assets">Images and cover</button>
+          <button class="step" data-step="matter">Book details</button>
+          <button class="step" data-step="platform">Publishing plan</button>
+          <button class="step" data-step="quality">Deep review</button>
+          <button class="step" data-step="proof">Draft proof</button>
+          <button class="step" data-step="pricing">Price advice</button>
+          <button class="step" data-step="export">Files</button>
+          <button class="step" data-step="publish">Publish guide</button>
         </nav>
 
         <section class="readiness">
           <span class="label">Readiness</span>
           <strong id="readinessScore">Blocked</strong>
-          <p id="readinessNote">Import a manuscript to begin.</p>
+          <p id="readinessNote">Tell PressReady what you want to make.</p>
         </section>
       </aside>
 
       <section class="workspace">
         <header class="topbar">
           <div>
-            <p class="eyebrow">Manuscript preflight</p>
-            <h2 id="panelTitle">Import manuscript</h2>
+            <p class="eyebrow">Selected work</p>
+            <h2 id="panelTitle">Start your book</h2>
           </div>
           <button class="secondary" id="resetButton" type="button">Reset</button>
         </header>
 
-        <section class="panel is-visible" id="importPanel" data-panel="import">
+        <section class="dashboard-strip" aria-label="Current book dashboard">
+          <article class="summary-card">
+            <span>Book</span>
+            <strong id="dashboardTitle">Untitled book</strong>
+            <small id="dashboardSubtitle">No manuscript uploaded yet</small>
+          </article>
+          <article class="summary-card">
+            <span>Formats</span>
+            <strong id="dashboardFormats">Not chosen</strong>
+            <small id="dashboardPlatform">Choose where to publish</small>
+          </article>
+          <article class="summary-card">
+            <span>Next action</span>
+            <strong id="dashboardNextAction">Describe the book</strong>
+            <small id="dashboardOpenIssues">Nothing checked yet</small>
+          </article>
+        </section>
+
+        <section class="panel is-visible" id="homePanel" data-panel="home">
+          <div class="hero-panel">
+            <div>
+              <h3>What do you want to make?</h3>
+              <p>Say it in ordinary language. PressReady will choose the production settings behind the scenes and ask only for the details it needs.</p>
+            </div>
+            <textarea id="plainGoal" rows="4" placeholder="Example: I want a paperback with colour illustrations, an ebook for Kindle, and a local PDF I can send to readers."></textarea>
+          </div>
+
+          <div class="choice-grid">
+            <label>
+              <span>Book type</span>
+              <select id="bookTypeSelect">
+                <option value="novel">Novel or memoir</option>
+                <option value="nonfiction">Non-fiction</option>
+                <option value="illustrated" selected>Illustrated book</option>
+                <option value="poetry">Poetry</option>
+                <option value="children">Children's book</option>
+                <option value="workbook">Workbook or manual</option>
+              </select>
+            </label>
+            <label>
+              <span>Where should it be published?</span>
+              <select id="simplePlatformSelect">
+                <option value="kdp">Amazon KDP</option>
+                <option value="ingram">IngramSpark</option>
+                <option value="both">KDP and IngramSpark</option>
+                <option value="local">Local files only</option>
+              </select>
+            </label>
+            <label>
+              <span>Main edition</span>
+              <select id="simpleFormatSelect">
+                <option value="paperback" selected>Paperback</option>
+                <option value="ebook">Ebook</option>
+                <option value="hardcover">Hardback</option>
+              </select>
+            </label>
+            <label>
+              <span>Images</span>
+              <select id="simpleImageSelect">
+                <option value="bw">Mostly text</option>
+                <option value="color" selected>Colour illustrations</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="format-picks" aria-label="Extra file versions">
+            <button class="format-choice is-selected" data-format-choice="paperback" type="button">Paperback</button>
+            <button class="format-choice is-selected" data-format-choice="ebook" type="button">Ebook</button>
+            <button class="format-choice" data-format-choice="hardcover" type="button">Hardback</button>
+            <button class="format-choice is-selected" data-format-choice="localPdf" type="button">Local PDF</button>
+            <button class="format-choice is-selected" data-format-choice="localEpub" type="button">Local EPUB</button>
+          </div>
+
+          <div class="button-row left">
+            <button class="primary" id="startWizardButton" type="button">Start with these choices</button>
+          </div>
+        </section>
+
+        <section class="panel" id="importPanel" data-panel="import">
           <label class="dropzone" for="fileInput">
-            <span class="drop-title">Choose a manuscript file</span>
-            <span class="drop-copy">Import plain text or Word DOCX. The app extracts structure first, then asks before building a proof.</span>
-            <input id="fileInput" type="file" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <span class="drop-title">Upload your manuscript</span>
+            <span class="drop-copy">Use Word DOCX or plain text for this prototype. PDF upload is listed for the product plan and will need a text-extraction engine before production use.</span>
+            <input id="fileInput" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
           </label>
           <div class="button-row sample-actions">
             <button class="secondary" id="loadCleanSampleButton" type="button">Load clean sample</button>
@@ -61,10 +164,10 @@
 
         <section class="panel" id="scanPanel" data-panel="scan">
           <div class="section-header">
-            <h3>Detected issues</h3>
+            <h3>What needs attention?</h3>
             <div class="button-row">
-              <button class="secondary" id="runScanButton" type="button">Run scan</button>
-              <button class="primary" id="continueToCleanButton" type="button">Review cleanup</button>
+              <button class="secondary" id="runScanButton" type="button">Check again</button>
+              <button class="primary" id="continueToCleanButton" type="button">Review fixes</button>
             </div>
           </div>
           <div class="issue-list" id="issueList"></div>
@@ -72,8 +175,8 @@
 
         <section class="panel" id="cleanPanel" data-panel="clean">
           <div class="section-header">
-            <h3>Cleanup review</h3>
-            <button class="primary" id="approveCleanupButton" type="button">Approve cleanup</button>
+            <h3>Suggested text fixes</h3>
+            <button class="primary" id="approveCleanupButton" type="button">Approve these fixes</button>
           </div>
           <div class="cleanup-list" id="cleanupList"></div>
           <div class="preview-grid">
@@ -90,24 +193,29 @@
 
         <section class="panel" id="structurePanel" data-panel="structure">
           <div class="section-header">
-            <h3>Proposed book map</h3>
-            <button class="primary" id="approveStructureButton" type="button">Approve structure</button>
+            <h3>Book parts we found</h3>
+            <button class="primary" id="approveStructureButton" type="button">Approve book parts</button>
           </div>
           <div class="book-map" id="bookMap"></div>
         </section>
 
         <section class="panel" id="assetsPanel" data-panel="assets">
           <div class="section-header">
-            <h3>Images and assets</h3>
+            <h3>Images, cover and decoration</h3>
             <button class="primary" id="approveAssetsButton" type="button">Approve asset plan</button>
+          </div>
+          <div class="button-row left">
+            <button class="secondary" id="createCoverButton" type="button">Create simple cover</button>
+            <button class="secondary" id="createDecorationButton" type="button">Create chapter decoration</button>
+            <button class="secondary" id="prepareImagesButton" type="button">Prepare image notes</button>
           </div>
           <div class="asset-list" id="assetList"></div>
         </section>
 
         <section class="panel" id="matterPanel" data-panel="matter">
           <div class="section-header">
-            <h3>Front and back matter</h3>
-            <button class="primary" id="approveMatterButton" type="button">Approve selected matter</button>
+            <h3>Book details</h3>
+            <button class="primary" id="approveMatterButton" type="button">Approve details</button>
           </div>
           <div class="matter-grid">
             <label>
@@ -119,7 +227,7 @@
               <input id="authorName" type="text" placeholder="Author or pen name">
             </label>
             <label>
-              <span>Imprint</span>
+              <span>Publisher or imprint</span>
               <input id="imprintName" type="text" placeholder="Publisher or imprint name">
             </label>
             <label>
@@ -128,7 +236,7 @@
             </label>
             <label>
               <span>ISBN</span>
-              <input id="isbnValue" type="text" placeholder="Optional ISBN for selected edition">
+              <input id="isbnValue" type="text" placeholder="Optional ISBN for this edition">
             </label>
             <label>
               <span>Language</span>
@@ -145,80 +253,84 @@
             </label>
             <label class="wide">
               <span>About the author</span>
-              <textarea id="authorBio" rows="4" placeholder="Optional back matter author bio"></textarea>
+              <textarea id="authorBio" rows="4" placeholder="Optional author bio for the back of the book"></textarea>
             </label>
           </div>
         </section>
 
         <section class="panel" id="platformPanel" data-panel="platform">
           <div class="section-header">
-            <h3>Platform and format</h3>
-            <button class="primary" id="approvePlatformButton" type="button">Approve output profile</button>
+            <h3>Publishing plan</h3>
+            <button class="primary" id="approvePlatformButton" type="button">Approve plan</button>
           </div>
-          <div class="matter-grid">
-            <label>
-              <span>Publishing platform</span>
-              <select id="platformSelect">
-                <option value="kdp">Kindle Direct Publishing</option>
-                <option value="ingram">IngramSpark</option>
-              </select>
-            </label>
-            <label>
-              <span>Output format</span>
-              <select id="formatSelect">
-                <option value="ebook">Ebook</option>
-                <option value="paperback">Paperback</option>
-                <option value="hardcover">Hardcover</option>
-              </select>
-            </label>
-            <label>
-              <span>Trim size</span>
-              <select id="trimSelect">
-                <option value="5x8">5 x 8 in</option>
-                <option value="5.25x8">5.25 x 8 in</option>
-                <option value="5.5x8.5">5.5 x 8.5 in</option>
-                <option value="6x9" selected>6 x 9 in</option>
-                <option value="7x10">7 x 10 in</option>
-                <option value="8.5x11">8.5 x 11 in</option>
-              </select>
-            </label>
-            <label>
-              <span>Interior type</span>
-              <select id="interiorSelect">
-                <option value="bw">Black and white text</option>
-                <option value="color">Color interior</option>
-              </select>
-            </label>
-            <label>
-              <span>Bleed</span>
-              <select id="bleedSelect">
-                <option value="none">No bleed</option>
-                <option value="bleed">Bleed required</option>
-              </select>
-            </label>
-            <label>
-              <span>Ebook layout</span>
-              <select id="ebookLayoutSelect">
-                <option value="reflowable">Reflowable</option>
-                <option value="fixed">Fixed layout</option>
-              </select>
-            </label>
-            <label class="wide">
-              <span>Cover asset for validation</span>
-              <input id="coverFileInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
-            </label>
-          </div>
-          <div class="button-row sample-actions">
-            <button class="secondary" id="generateTestCoverButton" type="button">Generate test cover JPG</button>
-          </div>
-          <div class="metadata-grid" id="coverMetadata" aria-live="polite"></div>
+          <div class="friendly-plan" id="friendlyPlan"></div>
+          <details class="advanced-details">
+            <summary>Show production details</summary>
+            <div class="matter-grid">
+              <label>
+                <span>Publishing platform</span>
+                <select id="platformSelect">
+                  <option value="kdp">Kindle Direct Publishing</option>
+                  <option value="ingram">IngramSpark</option>
+                </select>
+              </label>
+              <label>
+                <span>Output format</span>
+                <select id="formatSelect">
+                  <option value="ebook">Ebook</option>
+                  <option value="paperback">Paperback</option>
+                  <option value="hardcover">Hardcover</option>
+                </select>
+              </label>
+              <label>
+                <span>Finished book size</span>
+                <select id="trimSelect">
+                  <option value="5x8">Compact book</option>
+                  <option value="5.25x8">Small paperback</option>
+                  <option value="5.5x8.5">Standard paperback</option>
+                  <option value="6x9" selected>Large paperback</option>
+                  <option value="7x10">Illustrated book</option>
+                  <option value="8.5x11">Workbook</option>
+                </select>
+              </label>
+              <label>
+                <span>Inside pages</span>
+                <select id="interiorSelect">
+                  <option value="bw">Black and white</option>
+                  <option value="color">Colour</option>
+                </select>
+              </label>
+              <label>
+                <span>Full-page images</span>
+                <select id="bleedSelect">
+                  <option value="none">No full-page edge images</option>
+                  <option value="bleed">Yes, images reach the page edge</option>
+                </select>
+              </label>
+              <label>
+                <span>Ebook style</span>
+                <select id="ebookLayoutSelect">
+                  <option value="reflowable">Text adapts to the reader's screen</option>
+                  <option value="fixed">Page design stays fixed</option>
+                </select>
+              </label>
+              <label class="wide">
+                <span>Cover file to check</span>
+                <input id="coverFileInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+              </label>
+            </div>
+            <div class="button-row sample-actions">
+              <button class="secondary" id="generateTestCoverButton" type="button">Generate test cover JPG</button>
+            </div>
+            <div class="metadata-grid" id="coverMetadata" aria-live="polite"></div>
+          </details>
           <div class="proof-layout">
             <div class="proof-card">
-              <h4>Required assets</h4>
+              <h4>Files PressReady will prepare</h4>
               <ul id="requiredAssetsList"></ul>
             </div>
             <div class="proof-card">
-              <h4>Platform checks</h4>
+              <h4>Checks for this plan</h4>
               <div id="platformRulesList"></div>
             </div>
           </div>
@@ -226,15 +338,15 @@
 
         <section class="panel" id="qualityPanel" data-panel="quality">
           <div class="section-header">
-            <h3>Text quality review</h3>
+            <h3>Deep review</h3>
             <div class="button-row">
-              <button class="secondary" id="runQualityButton" type="button">Run quality check</button>
+              <button class="secondary" id="runQualityButton" type="button">Run review</button>
               <button class="secondary" id="applySafeFixesButton" type="button">Apply safe fixes</button>
-              <button class="primary" id="approveQualityButton" type="button">Approve quality review</button>
+              <button class="primary" id="approveQualityButton" type="button">Approve review</button>
             </div>
           </div>
           <label>
-            <span>Editable manuscript text for review</span>
+            <span>Editable manuscript text</span>
             <textarea id="qualityText" class="quality-text" rows="12"></textarea>
           </label>
           <div class="issue-list" id="qualityList"></div>
@@ -242,49 +354,110 @@
 
         <section class="panel" id="proofPanel" data-panel="proof">
           <div class="section-header">
-            <h3>Proof gate</h3>
+            <h3>Draft proof</h3>
             <div class="button-row">
-              <button class="secondary" id="generateReportButton" type="button">Generate report</button>
-              <button class="secondary" id="downloadReportButton" type="button">Download report</button>
-              <button class="primary" id="downloadProofButton" type="button">Download internal proof</button>
+              <button class="secondary" id="generateReportButton" type="button">Create review note</button>
+              <button class="secondary" id="downloadReportButton" type="button">Download review note</button>
+              <button class="primary" id="downloadProofButton" type="button">Download draft proof</button>
             </div>
           </div>
           <div class="proof-layout">
             <div class="proof-card">
-              <h4>Blocking decisions</h4>
+              <h4>Before files can be prepared</h4>
               <ul id="blockingList"></ul>
             </div>
             <div class="proof-card">
-              <h4>Platform readiness</h4>
+              <h4>Plan readiness</h4>
               <div id="platformReadiness"></div>
             </div>
           </div>
           <textarea id="reportOutput" class="report-output" rows="12" readonly></textarea>
         </section>
 
+        <section class="panel" id="pricingPanel" data-panel="pricing">
+          <div class="section-header">
+            <h3>Price advice</h3>
+            <button class="primary" id="runPricingButton" type="button">Suggest price</button>
+          </div>
+          <div class="proof-layout">
+            <div class="proof-card">
+              <h4>Suggested launch range</h4>
+              <div id="pricingAdvice"></div>
+            </div>
+            <div class="proof-card">
+              <h4>Plain-English reasoning</h4>
+              <ul id="pricingReasons"></ul>
+            </div>
+          </div>
+        </section>
+
         <section class="panel" id="exportPanel" data-panel="export">
           <div class="section-header">
-            <h3>Production exports</h3>
+            <h3>Files for upload or local sharing</h3>
             <div class="button-row">
-              <button class="secondary" id="validateExportButton" type="button">Run export validation</button>
-              <button class="secondary" id="downloadManifestButton" type="button">Download manifest</button>
+              <button class="secondary" id="validateExportButton" type="button">Check files</button>
+              <button class="secondary" id="downloadManifestButton" type="button">Download checklist</button>
               <button class="secondary" id="downloadEpubButton" type="button">Download EPUB</button>
-              <button class="primary" id="downloadPrintLayoutButton" type="button">Download print layout</button>
-              <button class="primary" id="downloadTestPackageButton" type="button">Download test package</button>
+              <button class="secondary" id="downloadLocalPdfButton" type="button">Download local PDF</button>
+              <button class="primary" id="downloadPrintLayoutButton" type="button">Download print source</button>
+              <button class="primary" id="downloadTestPackageButton" type="button">Download full package</button>
             </div>
           </div>
           <div class="proof-layout">
             <div class="proof-card">
-              <h4>Export status</h4>
+              <h4>File status</h4>
               <ul id="exportStatusList"></ul>
             </div>
             <div class="proof-card">
-              <h4>Generated assets</h4>
+              <h4>Generated items</h4>
               <div id="generatedAssetsList"></div>
             </div>
           </div>
         </section>
+
+        <section class="panel" id="publishPanel" data-panel="publish">
+          <div class="section-header">
+            <h3>Final publishing guide</h3>
+            <button class="primary" id="preparePublishingButton" type="button">Prepare publishing steps</button>
+          </div>
+          <div class="proof-layout">
+            <div class="proof-card">
+              <h4>What PressReady can do now</h4>
+              <ul id="publishingNowList">
+                <li>Create the manuscript/proof package.</li>
+                <li>Prepare a metadata checklist.</li>
+                <li>Flag blockers before you upload.</li>
+              </ul>
+            </div>
+            <div class="proof-card">
+              <h4>Human approval remains required</h4>
+              <ul id="publishingLaterList">
+                <li>Use your platform login only when a connector is deliberately added.</li>
+                <li>Preview the uploaded files on KDP or IngramSpark.</li>
+                <li>Approve the final publication yourself.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
       </section>
+
+      <aside class="next-rail" aria-label="Next step">
+        <section class="next-card">
+          <h2>Next step</h2>
+          <ol id="nextStepList" class="next-list"></ol>
+        </section>
+        <section class="next-card">
+          <h2>Changelog</h2>
+          <div id="changeLogList" class="change-log"></div>
+        </section>
+        <section class="next-card">
+          <h2>Performance</h2>
+          <div class="sales-mini">
+            <strong id="salesUnits">No sales data yet</strong>
+            <span id="salesNote">Platform reporting connectors can be added later.</span>
+          </div>
+        </section>
+      </aside>
     </main>
 
     <script src="./app.js"></script>

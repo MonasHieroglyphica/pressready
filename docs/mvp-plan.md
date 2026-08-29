@@ -2,7 +2,7 @@
 
 ## MVP Goal
 
-Build a local-first web app that imports a `.docx` or `.txt` manuscript, detects structure and common production issues, walks the user through approvals, and exports a validated EPUB plus internal print proof.
+Build a local-first web app that imports a `.docx` or `.txt` manuscript, asks plain-English publishing questions, detects structure and common production issues, walks the user through approvals, and exports a local EPUB/PDF source plus platform-specific test packages.
 
 ## Phase 1: Project Foundation
 
@@ -17,6 +17,7 @@ Build a local-first web app that imports a `.docx` or `.txt` manuscript, detects
 
 - Upload `.txt`.
 - Upload `.docx`.
+- Accept PDF uploads but block them until the production PDF text-extraction engine exists.
 - Extract plain text and document structure.
 - Detect headings, chapters, scene breaks, images, and notes.
 - Produce a manuscript scan report.
@@ -39,9 +40,23 @@ Build a local-first web app that imports a `.docx` or `.txt` manuscript, detects
 ## Phase 5: Export
 
 - Generate EPUB 3.
-- Generate internal proof PDF.
+- Generate local EPUB.
+- Generate printable local proof source.
+- Generate internal proof PDF once the PDF renderer exists.
 - Generate change log.
 - Generate platform readiness report.
+
+## Phase 5A: Simple User Dashboard
+
+- Add a book dashboard with status, next action, selected formats, changelog, file access, and performance placeholder.
+- Hide production jargon behind an advanced production details section.
+- Keep the primary actions as upload, answer questions, review draft, approve, prepare files, and publish guide.
+
+## Phase 5B: Images, Cover, And Pricing
+
+- Create simple in-app cover concepts and decorative elements for draft review.
+- Add image ownership, credit, crop, and print-quality prompts.
+- Add draft pricing advice based on format, colour/B&W, book type, page count, platform and later live comparable-title research.
 
 ## Phase 6: Validation
 

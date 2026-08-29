@@ -4,7 +4,7 @@
 
 Independent authors often have manuscripts in Word or plain text but do not have the production knowledge required to prepare files for Kindle Direct Publishing or IngramSpark. Existing tools often produce attractive-looking but unreliable proofs, leaving authors to discover formatting errors only after upload rejection or a bad print proof.
 
-PressReady should reduce that risk by acting like a preflight and production assistant.
+PressReady should reduce that risk by acting like a simple publishing wizard with a serious preflight engine behind it.
 
 ## Target Users
 
@@ -15,11 +15,11 @@ PressReady should reduce that risk by acting like a preflight and production ass
 
 ## Core Outcome
 
-The user uploads a manuscript, answers structured questions, reviews proposed changes, and receives platform-specific files that are ready to upload or clearly marked as blocked with reasons.
+The user says what kind of book they want to make, uploads a manuscript and assets, answers plain-English questions, reviews proposed changes, approves a draft proof, receives pricing guidance, and receives platform-specific or local files that are ready to check/upload or clearly marked as blocked with reasons.
 
 ## Non-Goals For MVP
 
-- Full cover design
+- Full professional cover design
 - Marketplace account integration
 - Direct upload to KDP or IngramSpark
 - Heavy collaborative editing
@@ -28,18 +28,39 @@ The user uploads a manuscript, answers structured questions, reviews proposed ch
 
 ## Core Workflow
 
-1. Import manuscript.
-2. Scan and classify content.
-3. Clean text and formatting issues.
-4. Review inferred book structure.
-5. Build or confirm front matter.
-6. Build or confirm back matter.
-7. Review images and assets.
-8. Generate table of contents and navigation.
-9. Select platform preset.
-10. Generate internal proof.
-11. Validate proof.
-12. Export final upload package.
+1. Ask what the user wants to make in ordinary language.
+2. Import manuscript.
+3. Scan and classify content.
+4. Clean text and formatting issues.
+5. Review inferred book structure.
+6. Review or create images, cover concepts, and decorative elements.
+7. Build or confirm front matter.
+8. Build or confirm back matter.
+9. Generate table of contents and navigation.
+10. Translate plain choices into platform settings.
+11. Generate draft proof.
+12. Run deep review.
+13. Recommend a realistic launch price range.
+14. Export local and platform files.
+15. Guide the user through final platform publication, with human approval required.
+
+## Simple UX Rule
+
+The normal interface should not ask the user for production terms such as trim, bleed, gutter, PDF/X, EPUB navigation, or font embedding. The user should see ordinary choices such as paperback, hardback, ebook, colour illustrations, local PDF, and local EPUB. Advanced production settings may exist, but they should not be the main path.
+
+## Work Dashboard
+
+Each work should have a single dashboard showing:
+
+- current status and next action
+- manuscript/proof access
+- selected formats and platforms
+- image and cover state
+- price advice
+- local EPUB/PDF files
+- platform packages
+- changelog
+- performance diagnostics when platform reporting is available
 
 ## Quality Gates
 
@@ -50,6 +71,7 @@ PressReady should stop final export when it detects serious issues, including:
 - Broken heading hierarchy
 - Missing or ambiguous copyright information
 - Images below required print resolution
+- Missing image rights or credit confirmation
 - Unsupported or unembedded fonts in print output
 - EPUB validation failure
 - PDF preflight failure
@@ -65,3 +87,7 @@ The product should sound professional, direct, and calm. It should not shame the
 Example:
 
 > This image is likely too low resolution for print at the selected trim size. You can replace it, mark it ebook-only, reduce its printed size, or continue with a print quality warning.
+
+The user-facing version should be plainer:
+
+> This image may print blurry. You can replace it, use it only in the ebook, make it smaller, or continue with a warning.

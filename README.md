@@ -1,12 +1,12 @@
 # PressReady
 
-PressReady turns a rough manuscript into a platform-ready publishing package for Kindle Direct Publishing and IngramSpark.
+PressReady turns a rough manuscript into plain-English publishing steps and platform-aware files for Kindle Direct Publishing, IngramSpark, and local distribution.
 
 The product is not a blind file converter. Its core promise is quality control: PressReady scans the manuscript, identifies structural and production problems, asks the author for decisions where needed, and only creates final upload files after the proof has passed platform-specific checks or the author has explicitly overridden remaining warnings.
 
 ## Product Promise
 
-From messy manuscript to platform-ready proof, with no silent guesses.
+From messy manuscript to reviewed proof and ready-to-check files, with no silent guesses.
 
 ## Initial Platforms
 
@@ -19,6 +19,7 @@ From messy manuscript to platform-ready proof, with no silent guesses.
 
 - Plain text
 - Microsoft Word `.docx`
+- PDF manuscripts, once the production text-extraction engine is added
 
 Later inputs may include Markdown, RTF, Google Docs exports, and existing EPUB files.
 
@@ -26,12 +27,14 @@ Later inputs may include Markdown, RTF, Google Docs exports, and existing EPUB f
 
 - Cleaned manuscript package
 - EPUB 3 ebook file
-- Print-ready interior PDF
+- Printable local proof source
+- Print-layout source for later PDF rendering
 - Platform readiness report
 - Change log
 - Metadata worksheet
+- Draft price recommendation
 
-Cover creation is intentionally out of the first core workflow, except for validating supplied cover files and warning about platform issues.
+Cover and image creation are now part of the product direction. The browser prototype can create simple test covers and decorative placeholders; production use still needs a proper asset generator, rights tracking, crop tools, and print-quality validation.
 
 ## Guiding Principles
 
@@ -49,6 +52,8 @@ This repository currently contains the product planning foundation for PressRead
 
 Open `app/index.html` in a browser to try the prototype. It imports plain text and DOCX manuscripts, detects a provisional book map, proposes cleanup actions, flags production issues, reviews image references, collects front/back matter basics, selects a publishing target, runs platform checks, runs text quality checks, produces a proof gate report, and can generate first-pass production assets.
 
+The visible interface is now organised around a simple book dashboard and wizard: describe the book, upload text, answer questions, review the draft, receive price advice, prepare files, and follow a publishing guide. Production details remain available in an advanced section but are not the normal user path.
+
 DOCX support currently extracts readable manuscript text, likely heading paragraphs, and embedded image placements. Full Word styling, footnotes/endnotes, comments, tracked changes, and image resolution checks are later production tasks.
 
 The prototype can also download:
@@ -57,6 +62,8 @@ The prototype can also download:
 - A package manifest as JSON
 - An internal HTML proof when blocking decisions have been resolved
 - A basic EPUB 3 package for ebook targets
+- A local EPUB even when the main edition is print
+- A local PDF source file that can be printed to PDF from the browser
 - A print-layout HTML source file for print targets
 - A bundled ZIP test package with manifest, report, proof, and source assets
 
@@ -74,6 +81,8 @@ The prototype includes an early in-browser rules engine with platform profiles f
 - IngramSpark hardcover
 
 It records required outputs, selected trim size, bleed status, interior type, ebook layout, estimated page count, KDP margin warnings, IngramSpark ebook asset requirements, print PDF requirements, and image-related blockers.
+
+The user interface avoids those production terms in the normal flow. Plain choices such as paperback, ebook, colour illustrations, local PDF, and local EPUB are translated into these settings internally.
 
 Rules were last reviewed on 2026-08-02 against official KDP and IngramSpark guidance. These rules must remain versioned and periodically reviewed.
 
