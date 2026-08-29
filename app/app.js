@@ -240,7 +240,7 @@ document.querySelector("#preparePublishingButton").addEventListener("click", pre
 ["platformSelect", "formatSelect", "trimSelect", "interiorSelect", "bleedSelect", "ebookLayoutSelect"].forEach((id) => {
   document.querySelector(`#${id}`).addEventListener("change", updateProfileFromForm);
 });
-["plainGoal", "bookTypeSelect", "simplePlatformSelect", "simpleFormatSelect", "simpleImageSelect"].forEach((id) => {
+["bookTypeSelect", "simplePlatformSelect", "simpleFormatSelect", "simpleImageSelect"].forEach((id) => {
   document.querySelector(`#${id}`).addEventListener("input", syncSimplePlan);
 });
 document.querySelectorAll(".format-choice").forEach((button) => {
@@ -268,7 +268,6 @@ function startWizard() {
 }
 
 function syncSimplePlan() {
-  state.plainGoal = document.querySelector("#plainGoal").value.trim();
   state.bookType = document.querySelector("#bookTypeSelect").value;
 
   const platform = document.querySelector("#simplePlatformSelect").value;
@@ -341,6 +340,7 @@ function sendChatMessage() {
   if (!message) return;
 
   state.chatMessages.push({ role: "user", text: message });
+  state.plainGoal = message;
   if (isPlatformSuitabilityQuestion(message)) {
     const advice = buildPlatformSuitabilityAdvice(message);
     state.chatPlan = advice.plan;

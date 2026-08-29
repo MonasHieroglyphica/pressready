@@ -56,7 +56,7 @@ The visible interface is now organised around a simple book dashboard and publis
 
 The manuscript upload step can accept multiple source files. The prototype compiles readable text/DOCX sources into a single working manuscript, records the source order, allows simple reordering, and includes the source list in reports and manifests. PDF source files are accepted but blocked until the production PDF text-extraction engine exists.
 
-The start screen also includes a plain-English guide chat. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, answers platform-suitability questions with reasons, then applies the suggested settings only after user approval.
+The start screen uses a single plain-English guide intake rather than separate instruction boxes. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, answers platform-suitability questions with reasons, then applies the suggested settings only after user approval.
 
 DOCX support currently extracts readable manuscript text, likely heading paragraphs, and embedded image placements. Full Word styling, footnotes/endnotes, comments, tracked changes, and image resolution checks are later production tasks.
 

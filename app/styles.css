@@ -105,7 +105,7 @@ button {
 .section-header h3,
 .proof-card h4,
 .next-card h2,
-.hero-panel h3 {
+.guide-intake h3 {
   margin: 0;
 }
 
@@ -283,7 +283,7 @@ small,
   display: block;
 }
 
-.hero-panel {
+.guide-intake {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 20px;
@@ -294,13 +294,37 @@ small,
   border: 1px solid #cfebd5;
 }
 
-.hero-panel h3 {
+.guide-intake h3 {
   font-size: 30px;
 }
 
-.hero-panel p {
+.guide-intake p {
   color: #47545d;
   line-height: 1.55;
+}
+
+.guide-intake-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.guide-chat {
+  min-width: 0;
+}
+
+.guide-chat .section-header {
+  margin-bottom: 12px;
+}
+
+.guide-chat #applyChatPlanButton {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.chat-kicker {
+  margin: 0;
+  color: #314047;
+  font-weight: 700;
 }
 
 .choice-grid,
@@ -750,7 +774,7 @@ pre {
   .cleanup-item,
   .book-item,
   .choice-grid,
-  .hero-panel,
+  .guide-intake,
   .check-grid,
   .next-rail {
     grid-template-columns: 1fr;

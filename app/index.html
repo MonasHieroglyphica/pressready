@@ -90,13 +90,24 @@
         </section>
 
         <section class="panel is-visible" id="homePanel" data-panel="home">
-          <div class="hero-panel">
-            <div>
+          <section class="guide-intake" aria-label="PressReady guide">
+            <div class="guide-intake-copy">
+              <p class="eyebrow">PressReady guide</p>
               <h3>What do you want to make?</h3>
-              <p>Say it in ordinary language. PressReady will explain the best route, suggest sensible settings, and ask only for the details it needs.</p>
+              <p>Ask in ordinary language. PressReady will explain the best route, suggest sensible settings, and ask only for the details it needs.</p>
             </div>
-            <textarea id="plainGoal" rows="4" placeholder="Example: I want a paperback with colour illustrations, an ebook for Kindle, and a local PDF I can send to readers."></textarea>
-          </div>
+            <div class="guide-chat">
+              <div class="section-header">
+                <p class="chat-kicker">Ask for advice, or describe the book</p>
+                <button class="secondary" id="applyChatPlanButton" type="button">Use plan</button>
+              </div>
+              <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+              <div class="chat-input-row">
+                <textarea id="chatInput" rows="4" placeholder="Ask what platforms suit this book, or describe the book you want to make."></textarea>
+                <button class="primary" id="sendChatButton" type="button">Send</button>
+              </div>
+            </div>
+          </section>
 
           <div class="choice-grid">
             <label>
@@ -159,17 +170,6 @@
             <button class="primary" id="startWizardButton" type="button">Start with these choices</button>
           </div>
 
-          <section class="chat-panel" aria-label="PressReady chat">
-            <div class="section-header">
-              <h3>Ask PressReady</h3>
-              <button class="secondary" id="applyChatPlanButton" type="button">Use this plan</button>
-            </div>
-            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-            <div class="chat-input-row">
-              <textarea id="chatInput" rows="3" placeholder="Example: What platforms would this book suit? It is a graphic novel with colour illustrations, and I want print, ebook and local PDF options."></textarea>
-              <button class="primary" id="sendChatButton" type="button">Send</button>
-            </div>
-          </section>
         </section>
 
         <section class="panel" id="importPanel" data-panel="import">
