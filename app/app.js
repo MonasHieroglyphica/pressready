@@ -1,21 +1,26 @@
 const state = {
   file: null,
+  sourceDocs: [],
   plainGoal: "",
   bookType: "illustrated",
   selectedFormats: new Set(["paperback", "ebook", "localPdf", "localEpub"]),
   text: "",
   metrics: null,
   issues: [],
+  sourceIssues: [],
   bookMap: [],
   cleanupActions: [],
   cleanedText: "",
   assets: [],
+  sourceAssets: [],
   qualityFindings: [],
   platformChecks: [],
   requiredOutputs: [],
   exportChecks: [],
   generatedAssets: [],
   changeLog: [],
+  chatMessages: [],
+  chatPlan: null,
   priceAdvice: null,
   cover: null,
   profile: {
@@ -196,11 +201,15 @@ document.querySelectorAll(".step").forEach((button) => {
   button.addEventListener("click", () => showPanel(button.dataset.step));
 });
 
-document.querySelector("#fileInput").addEventListener("change", handleFile);
+document.querySelector("#fileInput").addEventListener("change", handleFiles);
 document.querySelector("#startWizardButton").addEventListener("click", startWizard);
 document.querySelector("#newProjectButton").addEventListener("click", resetProject);
 document.querySelector("#loadCleanSampleButton").addEventListener("click", () => loadSample("clean"));
 document.querySelector("#loadMessySampleButton").addEventListener("click", () => loadSample("messy"));
+document.querySelector("#loadOmnibusSampleButton").addEventListener("click", loadOmnibusSample);
+document.querySelector("#compileSourcesButton").addEventListener("click", compileSourceDocuments);
+document.querySelector("#sendChatButton").addEventListener("click", sendChatMessage);
+document.querySelector("#applyChatPlanButton").addEventListener("click", applyChatPlan);
 document.querySelector("#runScanButton").addEventListener("click", runScan);
 document.querySelector("#continueToCleanButton").addEventListener("click", () => showPanel("clean"));
 document.querySelector("#approveCleanupButton").addEventListener("click", approveCleanup);
@@ -308,11 +317,116 @@ function describeSimplePlan() {
   return `${format}, ${images}, ${platform}.`;
 }
 
-async function handleFile(event) {
-  const [file] = event.target.files;
-  if (!file) return;
+function sendChatMessage() {
+  const input = document.querySelector("#chatInput");
+  const message = input.value.trim();
+  if (!message) return;
 
-  state.file = file;
+  state.chatMessages.push({ role: "user", text: message });
+  state.chatPlan = inferPlanFromChat(message);
+  state.chatMessages.push({ role: "assistant", text: buildChatReply(state.chatPlan) });
+  input.value = "";
+  renderChatMessages();
+  addChange("Chat plan suggested", "PressReady interpreted the request and prepared a plan for review.");
+}
+
+function inferPlanFromChat(message) {
+  const lower = message.toLowerCase();
+  const mentionsKdp = lower.includes("kdp") || lower.includes("amazon") || lower.includes("kindle");
+  const mentionsIngram = lower.includes("ingram");
+  const mentionsLocalOnly = lower.includes("local") && !mentionsKdp && !mentionsIngram;
+  const plan = {
+    platform: mentionsIngram && mentionsKdp ? "both" : mentionsIngram ? "ingram" : mentionsLocalOnly ? "local" : "kdp",
+    format: lower.includes("paperback") ? "paperback" : lower.includes("hardback") || lower.includes("hardcover") ? "hardcover" : lower.includes("ebook") || lower.includes("kindle") ? "ebook" : "paperback",
+    imageMode: lower.includes("colour") || lower.includes("color") || lower.includes("illustration") || lower.includes("image") ? "color" : "bw",
+    bookType: lower.includes("children") ? "children" : lower.includes("poetry") ? "poetry" : lower.includes("workbook") || lower.includes("manual") ? "workbook" : lower.includes("omnibus") || lower.includes("collected") || lower.includes("illustrat") ? "illustrated" : "novel",
+    formats: new Set()
+  };
+
+  if (lower.includes("paperback")) plan.formats.add("paperback");
+  if (lower.includes("ebook") || lower.includes("kindle")) plan.formats.add("ebook");
+  if (lower.includes("hardback") || lower.includes("hardcover")) plan.formats.add("hardcover");
+  if (lower.includes("pdf")) plan.formats.add("localPdf");
+  if (lower.includes("epub")) plan.formats.add("localEpub");
+  if (plan.formats.size === 0) plan.formats.add(plan.format);
+  if (plan.platform === "local") {
+    plan.formats.add("localPdf");
+    plan.formats.add("localEpub");
+  }
+
+  plan.structure = lower.includes("omnibus") || lower.includes("collected") || lower.includes("separate part")
+    ? "Treat each uploaded file as a separate part unless you change the source order."
+    : "Inspect the files and suggest the book structure.";
+
+  return plan;
+}
+
+function buildChatReply(plan) {
+  const formatLabels = Array.from(plan.formats).map((key) => ({
+    paperback: "paperback",
+    ebook: "ebook",
+    hardcover: "hardback",
+    localPdf: "local PDF",
+    localEpub: "local EPUB"
+  }[key])).filter(Boolean).join(", ");
+  const platformLabels = {
+    kdp: "Amazon KDP",
+    ingram: "IngramSpark",
+    both: "KDP and IngramSpark",
+    local: "local distribution"
+  };
+  return `I think you want ${formatLabels || "a book"} for ${platformLabels[plan.platform]}. ${plan.structure} I will ask for missing book details, check the manuscript, prepare a draft proof, then guide you through review and file preparation.`;
+}
+
+function applyChatPlan() {
+  if (!state.chatPlan) {
+    state.chatMessages.push({ role: "assistant", text: "Tell me what you want to make first, then I can suggest a plan." });
+    renderChatMessages();
+    return;
+  }
+
+  document.querySelector("#bookTypeSelect").value = state.chatPlan.bookType;
+  document.querySelector("#simplePlatformSelect").value = state.chatPlan.platform;
+  document.querySelector("#simpleFormatSelect").value = state.chatPlan.format;
+  document.querySelector("#simpleImageSelect").value = state.chatPlan.imageMode;
+  state.selectedFormats = new Set(state.chatPlan.formats);
+  document.querySelectorAll(".format-choice").forEach((button) => {
+    button.classList.toggle("is-selected", state.selectedFormats.has(button.dataset.formatChoice));
+  });
+  syncSimplePlan();
+  addChange("Chat plan accepted", describeSimplePlan());
+  renderChatMessages();
+  showPanel("import");
+}
+
+function renderChatMessages() {
+  const chatMessages = document.querySelector("#chatMessages");
+  if (!chatMessages) return;
+
+  if (state.chatMessages.length === 0) {
+    chatMessages.innerHTML = `
+      <article class="chat-message assistant">
+        <strong>PressReady</strong>
+        <p>Tell me what you are making. I can turn that into the first publishing plan.</p>
+      </article>
+    `;
+    return;
+  }
+
+  chatMessages.innerHTML = state.chatMessages.map((message) => `
+    <article class="chat-message ${message.role}">
+      <strong>${message.role === "user" ? "You" : "PressReady"}</strong>
+      <p>${escapeHtml(message.text)}</p>
+    </article>
+  `).join("");
+}
+
+async function handleFiles(event) {
+  const files = Array.from(event.target.files || []);
+  if (files.length === 0) return;
+
+  state.sourceDocs = [];
+  resetImportedContent();
   state.approvals.cleanup = false;
   state.approvals.structure = false;
   state.approvals.assets = false;
@@ -320,48 +434,111 @@ async function handleFile(event) {
   state.approvals.platform = false;
   state.approvals.quality = false;
 
-  if (file.name.toLowerCase().endsWith(".pdf")) {
-    state.text = "";
-    state.metrics = {
-      fileName: file.name,
-      fileType: "PDF",
-      wordCount: 0,
-      paragraphCount: 0,
-      characterCount: file.size
-    };
-    state.issues = [blocker("PDF text extraction needed", "PDF upload is part of the product plan. This browser prototype needs a production PDF text-extraction engine before it can safely read and format PDF manuscripts.")];
-    addChange("PDF upload flagged", `${file.name} needs the PDF extraction engine before proofing.`);
-    renderMetadata();
-    renderIssues();
-    renderDashboard();
-    updateReadiness();
-    showPanel("scan");
-    return;
+  for (const [index, file] of files.entries()) {
+    state.sourceDocs.push(await readSourceDocument(file, index));
   }
 
-  if (file.name.toLowerCase().endsWith(".docx")) {
-    await handleDocxFile(file);
-    return;
+  compileSourceDocuments();
+  addChange("Manuscript files uploaded", `${files.length} source file${files.length === 1 ? "" : "s"} added to this book.`);
+  showPanel("scan");
+}
+
+async function readSourceDocument(file, index) {
+  const lowerName = file.name.toLowerCase();
+  const source = {
+    id: `source-${Date.now()}-${index}`,
+    fileName: file.name,
+    size: file.size,
+    role: index === 0 ? "Opening section" : "Book section",
+    status: "Ready",
+    text: "",
+    metrics: null,
+    assets: [],
+    warnings: []
+  };
+
+  if (lowerName.endsWith(".pdf")) {
+    source.status = "Needs text extraction";
+    source.warnings.push("PDF text extraction is not implemented in this browser prototype.");
+    source.metrics = { fileName: file.name, fileType: "PDF", wordCount: 0, paragraphCount: 0, characterCount: file.size };
+    return source;
   }
 
-  state.text = await file.text();
-  state.metrics = getMetrics(file, state.text);
-  state.issues = [];
+  if (lowerName.endsWith(".docx")) {
+    try {
+      const extracted = await extractDocx(file);
+      source.text = extracted.text;
+      source.assets = extracted.assets;
+      source.warnings = extracted.warnings;
+      source.metrics = { ...getMetrics(file, source.text), fileType: "DOCX" };
+      return source;
+    } catch (error) {
+      source.status = "Could not read";
+      source.warnings.push(error.message || "PressReady could not read this Word file.");
+      source.metrics = { fileName: file.name, fileType: "DOCX", wordCount: 0, paragraphCount: 0, characterCount: file.size };
+      return source;
+    }
+  }
+
+  source.text = await file.text();
+  source.metrics = getMetrics(file, source.text);
+  return source;
+}
+
+function compileSourceDocuments() {
+  const readableSources = state.sourceDocs.filter((source) => source.text.trim());
+  const blockedSources = state.sourceDocs.filter((source) => !source.text.trim());
+  const compiledText = readableSources.map((source, index) => {
+    const title = source.text.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || stripExtension(source.fileName);
+    const heading = readableSources.length > 1 ? `PART ${index + 1}\n\n${title}` : "";
+    return [heading, source.text.trim()].filter(Boolean).join("\n\n");
+  }).join("\n\n\n");
+
+  state.text = compiledText;
+  state.file = state.sourceDocs.length === 1
+    ? { name: state.sourceDocs[0].fileName, size: state.sourceDocs[0].size }
+    : { name: `${state.sourceDocs.length} source documents`, size: state.sourceDocs.reduce((sum, source) => sum + source.size, 0) };
+  state.metrics = getMetrics(state.file, state.text);
+  if (state.sourceDocs.length > 1) {
+    state.metrics.fileType = "COMPILED";
+  }
+  state.sourceAssets = state.sourceDocs.flatMap((source) => source.assets.map((asset) => ({
+    ...asset,
+    label: `${asset.label} (${source.fileName})`
+  })));
+  state.assets = [...state.sourceAssets];
+  state.sourceIssues = blockedSources.map((source) => blocker("Source file needs attention", `${source.fileName}: ${source.warnings[0] || "This file could not be included in the compiled manuscript."}`));
+  state.issues = [...state.sourceIssues];
   state.bookMap = [];
   state.cleanupActions = [];
   state.cleanedText = "";
-  state.assets = [];
+  state.qualityFindings = [];
+  state.exportChecks = [];
+  state.generatedAssets = [];
 
+  renderSourceDocs();
   renderMetadata();
-  addChange("Manuscript uploaded", `${file.name} was imported for checking.`);
   runScan();
-  showPanel("scan");
+  if (state.sourceDocs.length > 1) {
+    addChange("Sources compiled", `${readableSources.length} readable file${readableSources.length === 1 ? "" : "s"} compiled into one working manuscript.`);
+  }
 }
 
 function loadSample(sampleKey) {
   const sample = SAMPLE_MANUSCRIPTS[sampleKey];
   if (!sample) return;
 
+  state.sourceDocs = [{
+    id: `sample-${sampleKey}`,
+    fileName: sample.fileName,
+    size: sample.text.length,
+    role: "Complete manuscript",
+    status: "Ready",
+    text: sample.text,
+    metrics: getMetrics({ name: sample.fileName, size: sample.text.length }, sample.text),
+    assets: [],
+    warnings: []
+  }];
   state.file = {
     name: sample.fileName,
     size: sample.text.length
@@ -373,6 +550,8 @@ function loadSample(sampleKey) {
   state.cleanupActions = [];
   state.cleanedText = "";
   state.assets = [];
+  state.sourceAssets = [];
+  state.sourceIssues = [];
   state.qualityFindings = [];
   state.exportChecks = [];
   state.generatedAssets = [];
@@ -386,10 +565,50 @@ function loadSample(sampleKey) {
   document.querySelector("#fileInput").value = "";
   document.querySelector("#qualityText").value = "";
 
+  renderSourceDocs();
   renderMetadata();
   addChange("Sample manuscript loaded", `${sample.fileName} is ready for checking.`);
   runScan();
   prefillMatterFromSample(sampleKey);
+  showPanel("scan");
+}
+
+function loadOmnibusSample() {
+  state.sourceDocs = [
+    {
+      id: "sample-omnibus-1",
+      fileName: "part-one-clockmaker.txt",
+      size: SAMPLE_MANUSCRIPTS.messy.text.length,
+      role: "Part 1",
+      status: "Ready",
+      text: SAMPLE_MANUSCRIPTS.messy.text,
+      metrics: getMetrics({ name: "part-one-clockmaker.txt" }, SAMPLE_MANUSCRIPTS.messy.text),
+      assets: [],
+      warnings: []
+    },
+    {
+      id: "sample-omnibus-2",
+      fileName: "part-two-lantern-hill.txt",
+      size: SAMPLE_MANUSCRIPTS.clean.text.length,
+      role: "Part 2",
+      status: "Ready",
+      text: SAMPLE_MANUSCRIPTS.clean.text,
+      metrics: getMetrics({ name: "part-two-lantern-hill.txt" }, SAMPLE_MANUSCRIPTS.clean.text),
+      assets: [],
+      warnings: []
+    }
+  ];
+
+  document.querySelector("#bookTitle").value = "Two Impossible Maps";
+  document.querySelector("#authorName").value = "Ada Vale and Eleanor Vale";
+  document.querySelector("#imprintName").value = "PressReady Test Imprint";
+  document.querySelector("#copyrightYear").value = "2026";
+  document.querySelector("#languageSelect").value = "en";
+  document.querySelector("#fileInput").value = "";
+  document.querySelector("#qualityText").value = "";
+
+  compileSourceDocuments();
+  addChange("Omnibus sample loaded", "Two source files were compiled into one test manuscript.");
   showPanel("scan");
 }
 
@@ -453,10 +672,12 @@ function resetImportedContent() {
   state.text = "";
   state.metrics = null;
   state.issues = [];
+  state.sourceIssues = [];
   state.bookMap = [];
   state.cleanupActions = [];
   state.cleanedText = "";
   state.assets = [];
+  state.sourceAssets = [];
   state.qualityFindings = [];
   state.platformChecks = [];
   state.requiredOutputs = [];
@@ -798,11 +1019,14 @@ function runScan() {
   }
 
   state.metrics = getMetrics(state.file, state.text);
+  if (state.sourceDocs.length > 1) {
+    state.metrics.fileType = "COMPILED";
+  }
   state.bookMap = detectBookMap(state.text);
   state.cleanupActions = detectCleanupActions(state.text);
   state.cleanedText = applyCleanup(state.text);
-  state.assets = detectAssets(state.text);
-  state.issues = detectIssues(state.text, state.metrics, state.bookMap);
+  state.assets = [...state.sourceAssets, ...detectAssets(state.text)];
+  state.issues = [...state.sourceIssues, ...detectIssues(state.text, state.metrics, state.bookMap)];
   updateProfileFromForm();
   runQualityReview(false);
 
@@ -1189,6 +1413,47 @@ function renderMetadata() {
     metric("Paragraphs", state.metrics.paragraphCount.toLocaleString())
   ].join("");
   renderDashboard();
+}
+
+function renderSourceDocs() {
+  const sourceList = document.querySelector("#sourceList");
+  if (!sourceList) return;
+
+  if (state.sourceDocs.length === 0) {
+    sourceList.innerHTML = `<article class="source-item"><div><strong>No source documents yet</strong><p>Upload one manuscript file, or several files for an omnibus or collected edition.</p></div></article>`;
+    return;
+  }
+
+  sourceList.innerHTML = state.sourceDocs.map((source, index) => `
+    <article class="source-item ${source.text ? "ready" : "blocked"}">
+      <div>
+        <strong>${index + 1}. ${escapeHtml(source.fileName)}</strong>
+        <p>${escapeHtml(source.role)} - ${source.metrics?.wordCount || 0} words - ${escapeHtml(source.status)}</p>
+        ${source.warnings.length ? `<p>${escapeHtml(source.warnings.join(" "))}</p>` : ""}
+      </div>
+      <div class="source-actions">
+        <button class="secondary small-button" type="button" data-source-action="up" data-source-index="${index}" ${index === 0 ? "disabled" : ""}>Up</button>
+        <button class="secondary small-button" type="button" data-source-action="down" data-source-index="${index}" ${index === state.sourceDocs.length - 1 ? "disabled" : ""}>Down</button>
+      </div>
+    </article>
+  `).join("");
+
+  sourceList.querySelectorAll("[data-source-action]").forEach((button) => {
+    button.addEventListener("click", () => moveSourceDocument(Number(button.dataset.sourceIndex), button.dataset.sourceAction));
+  });
+}
+
+function moveSourceDocument(index, direction) {
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= state.sourceDocs.length) return;
+  const docs = [...state.sourceDocs];
+  [docs[index], docs[target]] = [docs[target], docs[index]];
+  state.sourceDocs = docs.map((source, newIndex) => ({
+    ...source,
+    role: source.role.startsWith("Part ") ? `Part ${newIndex + 1}` : source.role
+  }));
+  addChange("Source order changed", "The working manuscript was recompiled in the new order.");
+  compileSourceDocuments();
 }
 
 function renderCoverMetadata() {
@@ -1699,6 +1964,7 @@ function generateReport() {
     `Title: ${title}`,
     `Author: ${author}`,
     `Source file: ${state.metrics?.fileName || "None"}`,
+    `Source documents: ${state.sourceDocs.length || 0}`,
     `Words: ${state.metrics?.wordCount || 0}`,
     `Detected sections: ${state.bookMap.length}`,
     `Detected assets: ${state.assets.length}`,
@@ -1708,6 +1974,9 @@ function generateReport() {
     "",
     "Required outputs:",
     ...(state.requiredOutputs.length ? state.requiredOutputs.map((item) => `- ${item}`) : ["- None selected"]),
+    "",
+    "Source documents:",
+    ...(state.sourceDocs.length ? state.sourceDocs.map((source, index) => `- ${index + 1}. ${source.fileName} (${source.status}, ${source.metrics?.wordCount || 0} words)`) : ["- None"]),
     "",
     "Blocking decisions:",
     ...(blockers.length ? blockers.map((item) => `- ${item}`) : ["- None"]),
@@ -2017,6 +2286,14 @@ function buildPackageManifest() {
     isbn: document.querySelector("#isbnValue").value.trim(),
     language: document.querySelector("#languageSelect").value,
     sourceFile: state.metrics?.fileName || null,
+    sourceDocuments: state.sourceDocs.map((source, index) => ({
+      order: index + 1,
+      fileName: source.fileName,
+      role: source.role,
+      status: source.status,
+      words: source.metrics?.wordCount || 0,
+      warnings: source.warnings
+    })),
     plainGoal: state.plainGoal,
     bookType: state.bookType,
     selectedFormats: Array.from(state.selectedFormats),
@@ -2440,22 +2717,27 @@ function updateReadiness() {
 
 function resetProject() {
   state.file = null;
+  state.sourceDocs = [];
   state.plainGoal = "";
   state.bookType = "illustrated";
   state.selectedFormats = new Set(["paperback", "ebook", "localPdf", "localEpub"]);
   state.text = "";
   state.metrics = null;
   state.issues = [];
+  state.sourceIssues = [];
   state.bookMap = [];
   state.cleanupActions = [];
   state.cleanedText = "";
   state.assets = [];
+  state.sourceAssets = [];
   state.qualityFindings = [];
   state.platformChecks = [];
   state.requiredOutputs = [];
   state.exportChecks = [];
   state.generatedAssets = [];
   state.changeLog = [];
+  state.chatMessages = [];
+  state.chatPlan = null;
   state.priceAdvice = null;
   state.cover = null;
   state.profile = {
@@ -2497,6 +2779,8 @@ function resetProject() {
 
   updateProfileFromForm();
   renderMetadata();
+  renderSourceDocs();
+  renderChatMessages();
   renderIssues();
   renderCleanup();
   renderBookMap();
@@ -2519,6 +2803,10 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function stripExtension(fileName) {
+  return fileName.replace(/\.[^.]+$/, "");
 }
 
 resetProject();

@@ -147,19 +147,39 @@
           <div class="button-row left">
             <button class="primary" id="startWizardButton" type="button">Start with these choices</button>
           </div>
+
+          <section class="chat-panel" aria-label="PressReady chat">
+            <div class="section-header">
+              <h3>Ask PressReady</h3>
+              <button class="secondary" id="applyChatPlanButton" type="button">Use suggested plan</button>
+            </div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+            <div class="chat-input-row">
+              <textarea id="chatInput" rows="3" placeholder="Example: I have six Word files for an omnibus. Make each file a separate part, create a paperback, Kindle ebook and local PDF."></textarea>
+              <button class="primary" id="sendChatButton" type="button">Send</button>
+            </div>
+          </section>
         </section>
 
         <section class="panel" id="importPanel" data-panel="import">
           <label class="dropzone" for="fileInput">
-            <span class="drop-title">Upload your manuscript</span>
-            <span class="drop-copy">Use Word DOCX or plain text for this prototype. PDF upload is listed for the product plan and will need a text-extraction engine before production use.</span>
-            <input id="fileInput" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <span class="drop-title">Upload your manuscript files</span>
+            <span class="drop-copy">Choose one file, or several Word/text files that should become one book. PDF upload is listed for the product plan and will need a text-extraction engine before production use.</span>
+            <input id="fileInput" type="file" multiple accept=".txt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
           </label>
           <div class="button-row sample-actions">
             <button class="secondary" id="loadCleanSampleButton" type="button">Load clean sample</button>
             <button class="secondary" id="loadMessySampleButton" type="button">Load messy sample</button>
+            <button class="secondary" id="loadOmnibusSampleButton" type="button">Load omnibus sample</button>
           </div>
           <div class="metadata-grid" id="fileMetadata" aria-live="polite"></div>
+          <section class="source-panel" aria-label="Source documents">
+            <div class="section-header">
+              <h3>Source documents</h3>
+              <button class="secondary" id="compileSourcesButton" type="button">Compile again</button>
+            </div>
+            <div class="source-list" id="sourceList"></div>
+          </section>
         </section>
 
         <section class="panel" id="scanPanel" data-panel="scan">

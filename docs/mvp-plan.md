@@ -2,7 +2,7 @@
 
 ## MVP Goal
 
-Build a local-first web app that imports a `.docx` or `.txt` manuscript, asks plain-English publishing questions, detects structure and common production issues, walks the user through approvals, and exports a local EPUB/PDF source plus platform-specific test packages.
+Build a local-first web app that imports one or more `.docx` or `.txt` manuscript files, asks plain-English publishing questions, detects structure and common production issues, walks the user through approvals, and exports a local EPUB/PDF source plus platform-specific test packages.
 
 ## Phase 1: Project Foundation
 
@@ -17,6 +17,9 @@ Build a local-first web app that imports a `.docx` or `.txt` manuscript, asks pl
 
 - Upload `.txt`.
 - Upload `.docx`.
+- Upload several source documents for one work.
+- Compile multiple readable files into one working manuscript.
+- Preserve source order and source warnings in reports.
 - Accept PDF uploads but block them until the production PDF text-extraction engine exists.
 - Extract plain text and document structure.
 - Detect headings, chapters, scene breaks, images, and notes.
@@ -51,6 +54,8 @@ Build a local-first web app that imports a `.docx` or `.txt` manuscript, asks pl
 - Add a book dashboard with status, next action, selected formats, changelog, file access, and performance placeholder.
 - Hide production jargon behind an advanced production details section.
 - Keep the primary actions as upload, answer questions, review draft, approve, prepare files, and publish guide.
+- Add a source-document list for multi-file works with simple reorder controls.
+- Add a plain-English chat intake that suggests and applies a publishing plan after approval.
 
 ## Phase 5B: Images, Cover, And Pricing
 

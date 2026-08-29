@@ -204,6 +204,8 @@ small,
 .book-item,
 .cleanup-item,
 .asset-item,
+.source-item,
+.chat-message,
 .preview-grid > div {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -420,7 +422,9 @@ small,
 .cleanup-list,
 .asset-list,
 .friendly-plan,
-.change-log {
+.change-log,
+.source-list,
+.chat-messages {
   display: grid;
   gap: 10px;
 }
@@ -429,6 +433,8 @@ small,
 .book-item,
 .cleanup-item,
 .asset-item,
+.source-item,
+.chat-message,
 .proof-card,
 .metric,
 .next-card {
@@ -447,7 +453,9 @@ small,
 .issue p,
 .book-item p,
 .cleanup-item p,
-.asset-item p {
+.asset-item p,
+.source-item p,
+.chat-message p {
   margin: 0;
   line-height: 1.45;
 }
@@ -482,6 +490,69 @@ small,
 
 .asset-item {
   grid-template-columns: 140px minmax(0, 1fr) auto;
+}
+
+.source-panel,
+.chat-panel {
+  margin-top: 18px;
+}
+
+.source-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.source-item.ready {
+  border-left: 5px solid var(--ok);
+}
+
+.source-item.blocked {
+  border-left: 5px solid var(--danger);
+}
+
+.source-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.small-button {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.small-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.chat-panel {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.chat-messages {
+  margin-bottom: 12px;
+}
+
+.chat-message.user {
+  background: #f3f6f8;
+}
+
+.chat-message.assistant {
+  border-left: 5px solid var(--accent);
+}
+
+.chat-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.chat-input-row button {
+  min-width: 92px;
 }
 
 .badge {
@@ -657,6 +728,8 @@ pre {
   .proof-layout,
   .preview-grid,
   .asset-item,
+  .source-item,
+  .chat-input-row,
   .cleanup-item,
   .book-item,
   .choice-grid,

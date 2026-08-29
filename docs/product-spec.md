@@ -15,7 +15,7 @@ PressReady should reduce that risk by acting like a simple publishing wizard wit
 
 ## Core Outcome
 
-The user says what kind of book they want to make, uploads a manuscript and assets, answers plain-English questions, reviews proposed changes, approves a draft proof, receives pricing guidance, and receives platform-specific or local files that are ready to check/upload or clearly marked as blocked with reasons.
+The user says what kind of book they want to make, uploads one or more manuscript files and assets, answers plain-English questions, reviews proposed changes, approves a draft proof, receives pricing guidance, and receives platform-specific or local files that are ready to check/upload or clearly marked as blocked with reasons.
 
 ## Non-Goals For MVP
 
@@ -29,24 +29,51 @@ The user says what kind of book they want to make, uploads a manuscript and asse
 ## Core Workflow
 
 1. Ask what the user wants to make in ordinary language.
-2. Import manuscript.
-3. Scan and classify content.
-4. Clean text and formatting issues.
-5. Review inferred book structure.
-6. Review or create images, cover concepts, and decorative elements.
-7. Build or confirm front matter.
-8. Build or confirm back matter.
-9. Generate table of contents and navigation.
-10. Translate plain choices into platform settings.
-11. Generate draft proof.
-12. Run deep review.
-13. Recommend a realistic launch price range.
-14. Export local and platform files.
-15. Guide the user through final platform publication, with human approval required.
+2. Import one manuscript or several source documents.
+3. Compile readable sources into one working manuscript.
+4. Scan and classify content.
+5. Clean text and formatting issues.
+6. Review inferred book structure.
+7. Review or create images, cover concepts, and decorative elements.
+8. Build or confirm front matter.
+9. Build or confirm back matter.
+10. Generate table of contents and navigation.
+11. Translate plain choices into platform settings.
+12. Generate draft proof.
+13. Run deep review.
+14. Recommend a realistic launch price range.
+15. Export local and platform files.
+16. Guide the user through final platform publication, with human approval required.
 
 ## Simple UX Rule
 
 The normal interface should not ask the user for production terms such as trim, bleed, gutter, PDF/X, EPUB navigation, or font embedding. The user should see ordinary choices such as paperback, hardback, ebook, colour illustrations, local PDF, and local EPUB. Advanced production settings may exist, but they should not be the main path.
+
+## Chat-Led Intake
+
+The app should support a plain-English conversation where the user can describe the book, troubleshoot decisions, and ask what to do next. The chat may eventually become the main interface, but the app should keep approval gates and visible checklists so the user can see what has been decided.
+
+The chat should be able to interpret requests such as:
+
+- "I have six Word files that should become an omnibus."
+- "Make each file a separate part."
+- "I want a paperback, Kindle ebook, and local PDF."
+- "Use colour illustrations and help me create a cover."
+
+The chat must present its interpretation back to the user before applying consequential settings.
+
+## Multi-Document Input
+
+PressReady should support several source documents for one work. Each source should keep:
+
+- source filename
+- source order
+- intended role such as part, chapter, appendix, front matter, or back matter
+- readable text status
+- word count
+- warnings
+
+The user should be able to reorder sources before compilation. Generated reports and manifests should preserve the source list.
 
 ## Work Dashboard
 

@@ -54,6 +54,10 @@ Open `app/index.html` in a browser to try the prototype. It imports plain text a
 
 The visible interface is now organised around a simple book dashboard and wizard: describe the book, upload text, answer questions, review the draft, receive price advice, prepare files, and follow a publishing guide. Production details remain available in an advanced section but are not the normal user path.
 
+The manuscript upload step can accept multiple source files. The prototype compiles readable text/DOCX sources into a single working manuscript, records the source order, allows simple reordering, and includes the source list in reports and manifests. PDF source files are accepted but blocked until the production PDF text-extraction engine exists.
+
+The start screen also includes a plain-English chat intake. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, then applies the suggested wizard settings after user approval.
+
 DOCX support currently extracts readable manuscript text, likely heading paragraphs, and embedded image placements. Full Word styling, footnotes/endnotes, comments, tracked changes, and image resolution checks are later production tasks.
 
 The prototype can also download:
@@ -117,6 +121,7 @@ It can also generate print-layout HTML using the selected trim size, bleed setti
 The app also includes tester shortcuts:
 
 - embedded clean and messy sample manuscripts
+- embedded omnibus sample from two source documents
 - generated 1600 x 2560 JPG test cover
 - safe text-fix pass for simple spelling, spacing, repeated-word, and punctuation-spacing issues
 - test package ZIP export
