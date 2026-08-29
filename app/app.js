@@ -341,11 +341,24 @@ function sendChatMessage() {
   if (!message) return;
 
   state.chatMessages.push({ role: "user", text: message });
-  state.chatPlan = inferPlanFromChat(message);
-  state.chatMessages.push({ role: "assistant", text: buildChatReply(state.chatPlan) });
+  if (isPlatformSuitabilityQuestion(message)) {
+    const advice = buildPlatformSuitabilityAdvice(message);
+    state.chatPlan = advice.plan;
+    state.chatMessages.push({ role: "assistant", text: buildPlatformSuitabilityReply(advice) });
+  } else {
+    state.chatPlan = inferPlanFromChat(message);
+    state.chatMessages.push({ role: "assistant", text: buildChatReply(state.chatPlan) });
+  }
   input.value = "";
   renderChatMessages();
-  addChange("Chat plan suggested", "PressReady interpreted the request and prepared a plan for review.");
+  addChange("Chat guidance prepared", "PressReady interpreted the request and prepared guidance for review.");
+}
+
+function isPlatformSuitabilityQuestion(message) {
+  const lower = message.toLowerCase();
+  const asksAboutPlatform = lower.includes("platform") || lower.includes("where") || lower.includes("publish") || lower.includes("distribution");
+  const asksForFit = lower.includes("suit") || lower.includes("best") || lower.includes("right") || lower.includes("recommend") || lower.includes("should");
+  return asksAboutPlatform && asksForFit;
 }
 
 function inferPlanFromChat(message) {
@@ -356,13 +369,13 @@ function inferPlanFromChat(message) {
   const bookType = inferBookType(lower);
   const plan = {
     platform: mentionsIngram && mentionsKdp ? "both" : mentionsIngram ? "ingram" : mentionsLocalOnly ? "local" : "kdp",
-    format: lower.includes("special") || ["graphicNovel", "photoBook"].includes(bookType) ? "special" : lower.includes("paperback") ? "paperback" : lower.includes("hardback") || lower.includes("hardcover") ? "hardcover" : lower.includes("ebook") || lower.includes("kindle") ? "ebook" : "paperback",
+    format: lower.includes("special") || ["graphicNovel", "photoBook"].includes(bookType) ? "special" : lower.includes("paperback") || lower.includes("print") ? "paperback" : lower.includes("hardback") || lower.includes("hardcover") ? "hardcover" : lower.includes("ebook") || lower.includes("kindle") ? "ebook" : "paperback",
     imageMode: lower.includes("colour") || lower.includes("color") || lower.includes("illustration") || lower.includes("image") || ["graphicNovel", "photoBook", "children", "cookbook"].includes(bookType) ? "color" : "bw",
     bookType,
     formats: new Set()
   };
 
-  if (lower.includes("paperback")) plan.formats.add("paperback");
+  if (lower.includes("paperback") || lower.includes("print")) plan.formats.add("paperback");
   if (lower.includes("ebook") || lower.includes("kindle")) plan.formats.add("ebook");
   if (lower.includes("hardback") || lower.includes("hardcover")) plan.formats.add("hardcover");
   if (lower.includes("pdf")) plan.formats.add("localPdf");
@@ -386,6 +399,65 @@ function inferPlanFromChat(message) {
   return plan;
 }
 
+function buildPlatformSuitabilityAdvice(message) {
+  const plan = inferPlanFromChat(message);
+  const lower = message.toLowerCase();
+  const mentionedSpecificBookType = [
+    "graphic novel",
+    "comic",
+    "manga",
+    "photo book",
+    "photobook",
+    "art book",
+    "cookbook",
+    "recipe",
+    "children",
+    "poetry",
+    "poem",
+    "academic",
+    "footnote",
+    "endnote",
+    "reference",
+    "large print",
+    "audio",
+    "narration",
+    "script",
+    "workbook",
+    "manual",
+    "omnibus",
+    "collected",
+    "illustrat",
+    "non-fiction",
+    "nonfiction"
+  ].some((term) => lower.includes(term));
+
+  if (!mentionedSpecificBookType && state.bookType) {
+    plan.bookType = state.bookType;
+  }
+  if (!lower.includes("colour") && !lower.includes("color") && !lower.includes("illustration") && !lower.includes("image") && (state.assets.length > 0 || state.sourceAssets.length > 0)) {
+    plan.imageMode = document.querySelector("#simpleImageSelect")?.value || "color";
+  }
+  if (state.selectedFormats.size > 0 && !lower.includes("paperback") && !lower.includes("ebook") && !lower.includes("kindle") && !lower.includes("hardback") && !lower.includes("hardcover") && !lower.includes("pdf") && !lower.includes("epub") && !lower.includes("web")) {
+    plan.formats = new Set(state.selectedFormats);
+  }
+
+  const recommendations = getPlatformRecommendations(plan);
+  const primaryPlatforms = recommendations.slice(0, 2).map((item) => item.platform);
+  plan.platform = primaryPlatforms.includes("kdp") && primaryPlatforms.includes("ingram")
+    ? "both"
+    : primaryPlatforms.includes("ingram")
+      ? "ingram"
+      : primaryPlatforms.includes("kdp")
+        ? "kdp"
+        : "local";
+
+  return {
+    plan,
+    recommendations,
+    caution: getPlatformCaution(plan)
+  };
+}
+
 function inferBookType(lower) {
   if (lower.includes("graphic novel") || lower.includes("comic") || lower.includes("manga")) return "graphicNovel";
   if (lower.includes("photo book") || lower.includes("photobook") || lower.includes("art book") || lower.includes("catalogue") || lower.includes("catalog")) return "photoBook";
@@ -399,6 +471,83 @@ function inferBookType(lower) {
   if (lower.includes("omnibus") || lower.includes("collected") || lower.includes("illustrat")) return "illustrated";
   if (lower.includes("non-fiction") || lower.includes("nonfiction")) return "nonfiction";
   return "novel";
+}
+
+function getPlatformRecommendations(plan) {
+  const visualTypes = ["graphicNovel", "photoBook", "illustrated", "children", "cookbook"];
+  const isVisual = visualTypes.includes(plan.bookType) || plan.imageMode === "color";
+  const wantsPrint = ["paperback", "hardcover", "special"].includes(plan.format) || plan.formats.has("paperback") || plan.formats.has("hardcover") || plan.formats.has("podPackage");
+  const wantsEbook = plan.format === "ebook" || plan.formats.has("ebook") || plan.formats.has("localEpub") || plan.formats.has("fixedEpub");
+  const wantsLocal = plan.platform === "local" || plan.formats.has("localPdf") || plan.formats.has("localEpub") || plan.formats.has("webBook");
+  const recommendations = [];
+
+  if (wantsPrint || wantsEbook) {
+    recommendations.push({
+      platform: "kdp",
+      name: "Amazon KDP",
+      reason: wantsEbook
+        ? "the strongest first stop for Kindle and Amazon readers, and still useful for paperback or hardback editions"
+        : "the simplest first stop for Amazon paperback and hardback reach"
+    });
+  }
+
+  if (wantsPrint) {
+    recommendations.push({
+      platform: "ingram",
+      name: "IngramSpark",
+      reason: "best added when you want wider print distribution, bookshop ordering, library availability, or a more trade-facing route"
+    });
+  }
+
+  if (isVisual) {
+    recommendations.push({
+      platform: "blurb",
+      name: "Blurb",
+      reason: "worth considering for image-heavy work such as graphic novels, art books, photo books, magazines, and other visual editions"
+    });
+  }
+
+  if (wantsLocal || isVisual) {
+    recommendations.push({
+      platform: "lulu",
+      name: "Lulu",
+      reason: "useful for direct sales, private editions, author websites, local distribution, and flexible print-on-demand versions"
+    });
+  }
+
+  if (wantsLocal) {
+    recommendations.push({
+      platform: "local",
+      name: "Local PDF, EPUB, and web book",
+      reason: "right for direct distribution, review copies, courses, newsletters, private readers, and non-store publication"
+    });
+  }
+
+  if (wantsEbook) {
+    recommendations.push({
+      platform: "ebookRetailers",
+      name: "Kobo, Apple Books, Google Play Books, or Draft2Digital",
+      reason: "good secondary ebook routes once the main Kindle or local EPUB version is clean"
+    });
+  }
+
+  return recommendations.slice(0, 5);
+}
+
+function getPlatformCaution(plan) {
+  if (plan.bookType === "graphicNovel") {
+    return "For a graphic novel, I would treat image quality and page-by-page layout as first-class checks before choosing any store route.";
+  }
+  if (plan.bookType === "photoBook") {
+    return "For a photo or art book, I would test print quality and colour handling before committing to a sales platform.";
+  }
+  if (plan.bookType === "academic") {
+    return "For academic or notes-heavy work, I would check footnotes, references, indexes, and ebook navigation before upload.";
+  }
+  if (plan.bookType === "children") {
+    return "For a children's book, I would check image placement, reading order, and fixed-layout ebook suitability early.";
+  }
+  return "I would start with the simplest route, produce a clean proof, then add wider platforms only after the proof passes review.";
 }
 
 function buildChatReply(plan) {
@@ -420,6 +569,20 @@ function buildChatReply(plan) {
     local: "local distribution"
   };
   return `I think you want ${formatLabels || "a book"} for ${platformLabels[plan.platform]}. ${plan.structure} I will ask for missing book details, check the manuscript, prepare a draft proof, then guide you through review and file preparation.`;
+}
+
+function buildPlatformSuitabilityReply(advice) {
+  const bookTypeLabel = getBookTypeLabel(advice.plan.bookType).toLowerCase();
+  const recommendedFormats = getFormatList(advice.plan.formats);
+  const lines = [
+    `For this ${bookTypeLabel}, I would consider these routes:`,
+    ...advice.recommendations.map((item, index) => `${index + 1}. ${item.name} - ${item.reason}.`),
+    "",
+    `My suggested starting plan is ${recommendedFormats || "a clean proof"} with ${getPlatformLabel(advice.plan.platform)} as the main publishing path.`,
+    advice.caution,
+    "If you use this plan, I will apply the settings first, then keep asking plain-English questions before any proof or upload file is prepared."
+  ];
+  return lines.join("\n");
 }
 
 function applyChatPlan() {
@@ -451,7 +614,7 @@ function renderChatMessages() {
     chatMessages.innerHTML = `
       <article class="chat-message assistant">
         <strong>PressReady</strong>
-        <p>Tell me what you are making. I can turn that into the first publishing plan.</p>
+        <p>Ask what your book suits, or describe what you want to make. I will explain the options before applying a plan.</p>
       </article>
     `;
     return;
@@ -460,9 +623,13 @@ function renderChatMessages() {
   chatMessages.innerHTML = state.chatMessages.map((message) => `
     <article class="chat-message ${message.role}">
       <strong>${message.role === "user" ? "You" : "PressReady"}</strong>
-      <p>${escapeHtml(message.text)}</p>
+      <p>${formatChatText(message.text)}</p>
     </article>
   `).join("");
+}
+
+function formatChatText(value) {
+  return escapeHtml(value).replace(/\n/g, "<br>");
 }
 
 async function handleFiles(event) {
@@ -1662,7 +1829,7 @@ function addChange(title, detail) {
   renderChangeLog();
 }
 
-function getSelectedFormatLabels() {
+function getFormatList(formats) {
   const labels = {
     paperback: "Paperback",
     ebook: "Ebook",
@@ -1674,12 +1841,41 @@ function getSelectedFormatLabels() {
     comicPackage: "Comic/image package",
     podPackage: "Print upload package"
   };
-  return Array.from(state.selectedFormats).map((key) => labels[key]).filter(Boolean).join(", ");
+  return Array.from(formats || []).map((key) => labels[key]).filter(Boolean).join(", ");
 }
 
-function getBookTypeLabel() {
+function getSelectedFormatLabels() {
+  return getFormatList(state.selectedFormats);
+}
+
+function getBookTypeLabel(bookType) {
+  const labels = {
+    novel: "Novel or memoir",
+    nonfiction: "Non-fiction",
+    illustrated: "Illustrated book",
+    graphicNovel: "Graphic novel or comic",
+    photoBook: "Photo or art book",
+    cookbook: "Cookbook",
+    poetry: "Poetry",
+    children: "Children's book",
+    academic: "Academic or notes-heavy book",
+    workbook: "Workbook or manual",
+    largePrint: "Large print edition",
+    audiobook: "Audiobook or script package"
+  };
+  if (bookType && labels[bookType]) return labels[bookType];
   const option = document.querySelector("#bookTypeSelect")?.selectedOptions[0];
   return option ? option.textContent : "Book";
+}
+
+function getPlatformLabel(platform) {
+  const labels = {
+    kdp: "Amazon KDP",
+    ingram: "IngramSpark",
+    both: "KDP and IngramSpark",
+    local: "local distribution"
+  };
+  return labels[platform] || "the chosen platform";
 }
 
 function getNextAction() {

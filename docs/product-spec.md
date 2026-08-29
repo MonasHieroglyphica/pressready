@@ -4,7 +4,7 @@
 
 Independent authors often have manuscripts in Word or plain text but do not have the production knowledge required to prepare files for Kindle Direct Publishing or IngramSpark. Existing tools often produce attractive-looking but unreliable proofs, leaving authors to discover formatting errors only after upload rejection or a bad print proof.
 
-PressReady should reduce that risk by acting like a simple publishing wizard with a serious preflight engine behind it.
+PressReady should reduce that risk by acting like a simple publishing guide with a serious preflight engine behind it.
 
 ## Target Users
 
@@ -47,11 +47,11 @@ The user says what kind of book they want to make, uploads one or more manuscrip
 
 ## Simple UX Rule
 
-The normal interface should not ask the user for production terms such as trim, bleed, gutter, PDF/X, EPUB navigation, or font embedding. The user should see ordinary choices such as paperback, hardback, ebook, colour illustrations, local PDF, and local EPUB. Advanced production settings may exist, but they should not be the main path.
+The normal interface should not ask the user for production terms such as trim, bleed, gutter, PDF/X, EPUB navigation, or font embedding. The user should see ordinary choices such as paperback, hardback, ebook, colour illustrations, local PDF, and local EPUB. When the user asks what platform or format suits a book, PressReady should give a reasoned recommendation in plain English before applying any setting. Advanced production settings may exist, but they should not be the main path.
 
 ## Chat-Led Intake
 
-The app should support a plain-English conversation where the user can describe the book, troubleshoot decisions, and ask what to do next. The chat may eventually become the main interface, but the app should keep approval gates and visible checklists so the user can see what has been decided.
+The app should support a plain-English conversation where the user can describe the book, troubleshoot decisions, ask what platforms the book suits, and ask what to do next. The chat may eventually become the main interface, but the app should keep approval gates and visible checklists so the user can see what has been decided.
 
 The chat should be able to interpret requests such as:
 
@@ -59,6 +59,7 @@ The chat should be able to interpret requests such as:
 - "Make each file a separate part."
 - "I want a paperback, Kindle ebook, and local PDF."
 - "Use colour illustrations and help me create a cover."
+- "What platforms would this book suit?"
 
 The chat must present its interpretation back to the user before applying consequential settings.
 

@@ -55,7 +55,7 @@ Build a local-first web app that imports one or more `.docx` or `.txt` manuscrip
 - Hide production jargon behind an advanced production details section.
 - Keep the primary actions as upload, answer questions, review draft, approve, prepare files, and publish guide.
 - Add a source-document list for multi-file works with simple reorder controls.
-- Add a plain-English chat intake that suggests and applies a publishing plan after approval.
+- Add a plain-English guide chat that can answer suitability questions, explain platform choices, and apply a publishing plan after approval.
 
 ## Phase 5B: Images, Cover, And Pricing
 

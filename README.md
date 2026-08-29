@@ -52,11 +52,11 @@ This repository currently contains the product planning foundation for PressRead
 
 Open `app/index.html` in a browser to try the prototype. It imports plain text and DOCX manuscripts, detects a provisional book map, proposes cleanup actions, flags production issues, reviews image references, collects front/back matter basics, selects a publishing target, runs platform checks, runs text quality checks, produces a proof gate report, and can generate first-pass production assets.
 
-The visible interface is now organised around a simple book dashboard and wizard: describe the book, upload text, answer questions, review the draft, receive price advice, prepare files, and follow a publishing guide. Production details remain available in an advanced section but are not the normal user path.
+The visible interface is now organised around a simple book dashboard and publishing guide: describe the book, ask what route suits it, upload text, answer questions, review the draft, receive price advice, prepare files, and follow a publishing guide. Production details remain available in an advanced section but are not the normal user path.
 
 The manuscript upload step can accept multiple source files. The prototype compiles readable text/DOCX sources into a single working manuscript, records the source order, allows simple reordering, and includes the source list in reports and manifests. PDF source files are accepted but blocked until the production PDF text-extraction engine exists.
 
-The start screen also includes a plain-English chat intake. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, then applies the suggested wizard settings after user approval.
+The start screen also includes a plain-English guide chat. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, answers platform-suitability questions with reasons, then applies the suggested settings only after user approval.
 
 DOCX support currently extracts readable manuscript text, likely heading paragraphs, and embedded image placements. Full Word styling, footnotes/endnotes, comments, tracked changes, and image resolution checks are later production tasks.
 
