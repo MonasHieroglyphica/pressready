@@ -1,0 +1,29 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Dependency folders
+node_modules/
+
+# Build and export output
+dist/
+build/
+coverage/
+*.log
+*.tmp
+
+# Generated publication artifacts
+*.epub
+*.pdf
+*-pressready-test-package.zip
+*-print-layout.html
+pressready-proof-gate-report.txt
+pressready-internal-proof.html
+
+# Local environment files
+.env
+.env.*
+!.env.example

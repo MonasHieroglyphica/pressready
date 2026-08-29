@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PressReady</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar" aria-label="Project workflow">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">PR</div>
+          <div>
+            <h1>PressReady</h1>
+            <p>Publication readiness desk</p>
+          </div>
+        </div>
+
+        <nav class="steps" aria-label="Production steps">
+          <button class="step is-active" data-step="import">Import</button>
+          <button class="step" data-step="scan">Scan</button>
+          <button class="step" data-step="clean">Clean</button>
+          <button class="step" data-step="structure">Structure</button>
+          <button class="step" data-step="assets">Assets</button>
+          <button class="step" data-step="matter">Matter</button>
+          <button class="step" data-step="platform">Platform</button>
+          <button class="step" data-step="quality">Quality</button>
+          <button class="step" data-step="proof">Proof Gate</button>
+          <button class="step" data-step="export">Export</button>
+        </nav>
+
+        <section class="readiness">
+          <span class="label">Readiness</span>
+          <strong id="readinessScore">Blocked</strong>
+          <p id="readinessNote">Import a manuscript to begin.</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Manuscript preflight</p>
+            <h2 id="panelTitle">Import manuscript</h2>
+          </div>
+          <button class="secondary" id="resetButton" type="button">Reset</button>
+        </header>
+
+        <section class="panel is-visible" id="importPanel" data-panel="import">
+          <label class="dropzone" for="fileInput">
+            <span class="drop-title">Choose a manuscript file</span>
+            <span class="drop-copy">Import plain text or Word DOCX. The app extracts structure first, then asks before building a proof.</span>
+            <input id="fileInput" type="file" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          </label>
+          <div class="button-row sample-actions">
+            <button class="secondary" id="loadCleanSampleButton" type="button">Load clean sample</button>
+            <button class="secondary" id="loadMessySampleButton" type="button">Load messy sample</button>
+          </div>
+          <div class="metadata-grid" id="fileMetadata" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" id="scanPanel" data-panel="scan">
+          <div class="section-header">
+            <h3>Detected issues</h3>
+            <div class="button-row">
+              <button class="secondary" id="runScanButton" type="button">Run scan</button>
+              <button class="primary" id="continueToCleanButton" type="button">Review cleanup</button>
+            </div>
+          </div>
+          <div class="issue-list" id="issueList"></div>
+        </section>
+
+        <section class="panel" id="cleanPanel" data-panel="clean">
+          <div class="section-header">
+            <h3>Cleanup review</h3>
+            <button class="primary" id="approveCleanupButton" type="button">Approve cleanup</button>
+          </div>
+          <div class="cleanup-list" id="cleanupList"></div>
+          <div class="preview-grid">
+            <div>
+              <h4>Original sample</h4>
+              <pre id="originalPreview"></pre>
+            </div>
+            <div>
+              <h4>Cleaned sample</h4>
+              <pre id="cleanedPreview"></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="structurePanel" data-panel="structure">
+          <div class="section-header">
+            <h3>Proposed book map</h3>
+            <button class="primary" id="approveStructureButton" type="button">Approve structure</button>
+          </div>
+          <div class="book-map" id="bookMap"></div>
+        </section>
+
+        <section class="panel" id="assetsPanel" data-panel="assets">
+          <div class="section-header">
+            <h3>Images and assets</h3>
+            <button class="primary" id="approveAssetsButton" type="button">Approve asset plan</button>
+          </div>
+          <div class="asset-list" id="assetList"></div>
+        </section>
+
+        <section class="panel" id="matterPanel" data-panel="matter">
+          <div class="section-header">
+            <h3>Front and back matter</h3>
+            <button class="primary" id="approveMatterButton" type="button">Approve selected matter</button>
+          </div>
+          <div class="matter-grid">
+            <label>
+              <span>Book title</span>
+              <input id="bookTitle" type="text" placeholder="Title as it should appear on the title page">
+            </label>
+            <label>
+              <span>Author name</span>
+              <input id="authorName" type="text" placeholder="Author or pen name">
+            </label>
+            <label>
+              <span>Imprint</span>
+              <input id="imprintName" type="text" placeholder="Publisher or imprint name">
+            </label>
+            <label>
+              <span>Copyright year</span>
+              <input id="copyrightYear" type="text" placeholder="2026">
+            </label>
+            <label>
+              <span>ISBN</span>
+              <input id="isbnValue" type="text" placeholder="Optional ISBN for selected edition">
+            </label>
+            <label>
+              <span>Language</span>
+              <select id="languageSelect">
+                <option value="en" selected>English</option>
+                <option value="en-AU">English (Australia)</option>
+                <option value="en-US">English (United States)</option>
+                <option value="en-GB">English (United Kingdom)</option>
+              </select>
+            </label>
+            <label class="wide">
+              <span>Dedication</span>
+              <textarea id="dedicationText" rows="3" placeholder="Optional dedication text"></textarea>
+            </label>
+            <label class="wide">
+              <span>About the author</span>
+              <textarea id="authorBio" rows="4" placeholder="Optional back matter author bio"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" id="platformPanel" data-panel="platform">
+          <div class="section-header">
+            <h3>Platform and format</h3>
+            <button class="primary" id="approvePlatformButton" type="button">Approve output profile</button>
+          </div>
+          <div class="matter-grid">
+            <label>
+              <span>Publishing platform</span>
+              <select id="platformSelect">
+                <option value="kdp">Kindle Direct Publishing</option>
+                <option value="ingram">IngramSpark</option>
+              </select>
+            </label>
+            <label>
+              <span>Output format</span>
+              <select id="formatSelect">
+                <option value="ebook">Ebook</option>
+                <option value="paperback">Paperback</option>
+                <option value="hardcover">Hardcover</option>
+              </select>
+            </label>
+            <label>
+              <span>Trim size</span>
+              <select id="trimSelect">
+                <option value="5x8">5 x 8 in</option>
+                <option value="5.25x8">5.25 x 8 in</option>
+                <option value="5.5x8.5">5.5 x 8.5 in</option>
+                <option value="6x9" selected>6 x 9 in</option>
+                <option value="7x10">7 x 10 in</option>
+                <option value="8.5x11">8.5 x 11 in</option>
+              </select>
+            </label>
+            <label>
+              <span>Interior type</span>
+              <select id="interiorSelect">
+                <option value="bw">Black and white text</option>
+                <option value="color">Color interior</option>
+              </select>
+            </label>
+            <label>
+              <span>Bleed</span>
+              <select id="bleedSelect">
+                <option value="none">No bleed</option>
+                <option value="bleed">Bleed required</option>
+              </select>
+            </label>
+            <label>
+              <span>Ebook layout</span>
+              <select id="ebookLayoutSelect">
+                <option value="reflowable">Reflowable</option>
+                <option value="fixed">Fixed layout</option>
+              </select>
+            </label>
+            <label class="wide">
+              <span>Cover asset for validation</span>
+              <input id="coverFileInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+            </label>
+          </div>
+          <div class="button-row sample-actions">
+            <button class="secondary" id="generateTestCoverButton" type="button">Generate test cover JPG</button>
+          </div>
+          <div class="metadata-grid" id="coverMetadata" aria-live="polite"></div>
+          <div class="proof-layout">
+            <div class="proof-card">
+              <h4>Required assets</h4>
+              <ul id="requiredAssetsList"></ul>
+            </div>
+            <div class="proof-card">
+              <h4>Platform checks</h4>
+              <div id="platformRulesList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="qualityPanel" data-panel="quality">
+          <div class="section-header">
+            <h3>Text quality review</h3>
+            <div class="button-row">
+              <button class="secondary" id="runQualityButton" type="button">Run quality check</button>
+              <button class="secondary" id="applySafeFixesButton" type="button">Apply safe fixes</button>
+              <button class="primary" id="approveQualityButton" type="button">Approve quality review</button>
+            </div>
+          </div>
+          <label>
+            <span>Editable manuscript text for review</span>
+            <textarea id="qualityText" class="quality-text" rows="12"></textarea>
+          </label>
+          <div class="issue-list" id="qualityList"></div>
+        </section>
+
+        <section class="panel" id="proofPanel" data-panel="proof">
+          <div class="section-header">
+            <h3>Proof gate</h3>
+            <div class="button-row">
+              <button class="secondary" id="generateReportButton" type="button">Generate report</button>
+              <button class="secondary" id="downloadReportButton" type="button">Download report</button>
+              <button class="primary" id="downloadProofButton" type="button">Download internal proof</button>
+            </div>
+          </div>
+          <div class="proof-layout">
+            <div class="proof-card">
+              <h4>Blocking decisions</h4>
+              <ul id="blockingList"></ul>
+            </div>
+            <div class="proof-card">
+              <h4>Platform readiness</h4>
+              <div id="platformReadiness"></div>
+            </div>
+          </div>
+          <textarea id="reportOutput" class="report-output" rows="12" readonly></textarea>
+        </section>
+
+        <section class="panel" id="exportPanel" data-panel="export">
+          <div class="section-header">
+            <h3>Production exports</h3>
+            <div class="button-row">
+              <button class="secondary" id="validateExportButton" type="button">Run export validation</button>
+              <button class="secondary" id="downloadManifestButton" type="button">Download manifest</button>
+              <button class="secondary" id="downloadEpubButton" type="button">Download EPUB</button>
+              <button class="primary" id="downloadPrintLayoutButton" type="button">Download print layout</button>
+              <button class="primary" id="downloadTestPackageButton" type="button">Download test package</button>
+            </div>
+          </div>
+          <div class="proof-layout">
+            <div class="proof-card">
+              <h4>Export status</h4>
+              <ul id="exportStatusList"></ul>
+            </div>
+            <div class="proof-card">
+              <h4>Generated assets</h4>
+              <div id="generatedAssetsList"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
