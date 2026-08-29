@@ -105,9 +105,15 @@
                 <option value="novel">Novel or memoir</option>
                 <option value="nonfiction">Non-fiction</option>
                 <option value="illustrated" selected>Illustrated book</option>
+                <option value="graphicNovel">Graphic novel or comic</option>
+                <option value="photoBook">Photo or art book</option>
+                <option value="cookbook">Cookbook</option>
                 <option value="poetry">Poetry</option>
                 <option value="children">Children's book</option>
+                <option value="academic">Academic or notes-heavy book</option>
                 <option value="workbook">Workbook or manual</option>
+                <option value="largePrint">Large print edition</option>
+                <option value="audiobook">Audiobook or script package</option>
               </select>
             </label>
             <label>
@@ -125,6 +131,7 @@
                 <option value="paperback" selected>Paperback</option>
                 <option value="ebook">Ebook</option>
                 <option value="hardcover">Hardback</option>
+                <option value="special">Special visual edition</option>
               </select>
             </label>
             <label>
@@ -142,6 +149,10 @@
             <button class="format-choice" data-format-choice="hardcover" type="button">Hardback</button>
             <button class="format-choice is-selected" data-format-choice="localPdf" type="button">Local PDF</button>
             <button class="format-choice is-selected" data-format-choice="localEpub" type="button">Local EPUB</button>
+            <button class="format-choice" data-format-choice="fixedEpub" type="button">Fixed-layout EPUB</button>
+            <button class="format-choice" data-format-choice="webBook" type="button">Web book</button>
+            <button class="format-choice" data-format-choice="comicPackage" type="button">Comic/image package</button>
+            <button class="format-choice" data-format-choice="podPackage" type="button">Print upload package</button>
           </div>
 
           <div class="button-row left">
@@ -229,6 +240,7 @@
             <button class="secondary" id="createDecorationButton" type="button">Create chapter decoration</button>
             <button class="secondary" id="prepareImagesButton" type="button">Prepare image notes</button>
           </div>
+          <div class="special-checks" id="specialImageChecks"></div>
           <div class="asset-list" id="assetList"></div>
         </section>
 

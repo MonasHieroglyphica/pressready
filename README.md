@@ -88,6 +88,8 @@ It records required outputs, selected trim size, bleed status, interior type, eb
 
 The user interface avoids those production terms in the normal flow. Plain choices such as paperback, ebook, colour illustrations, local PDF, and local EPUB are translated into these settings internally.
 
+The prototype now recognises a wider set of book shapes, including graphic novels/comics, photo or art books, cookbooks, academic or notes-heavy books, large print editions, workbooks, children's books and audiobook/script packages. Visual book choices add checks for page image order, crop risk, text readability inside images, colour consistency, image rights, and source-image quality. Some specialised outputs are planning/checklist items in this static prototype rather than final production files.
+
 Rules were last reviewed on 2026-08-02 against official KDP and IngramSpark guidance. These rules must remain versioned and periodically reviewed.
 
 ## Current Quality Checks

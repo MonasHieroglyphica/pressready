@@ -75,6 +75,40 @@ PressReady should support several source documents for one work. Each source sho
 
 The user should be able to reorder sources before compilation. Generated reports and manifests should preserve the source list.
 
+## Inclusive Output Scope
+
+PressReady should not assume every book is a prose paperback. It should support plain-language requests for specialised works including:
+
+- novels and memoirs
+- illustrated non-fiction
+- graphic novels, comics and manga-style books
+- photo books and art books
+- cookbooks
+- children's books
+- poetry
+- academic or notes-heavy books
+- workbooks and manuals
+- large print editions
+- local PDF/EPUB/web books
+- audiobook or narration/script packages
+
+Specialised outputs may need different checks and different production engines. If PressReady cannot yet generate a final file for a specialised format, it should say so plainly and still prepare the best draft proof, checklist, assets list and validation report it can.
+
+## Visual Book Checks
+
+For visual books, the app should check and ask about:
+
+- page image order
+- missing page images
+- whether artwork can be cropped
+- whether important art reaches the page edge
+- text readability inside images, including captions, labels and speech bubbles
+- image resolution for print and screen
+- colour consistency and contrast
+- image ownership, licence and credits
+- cover image versus full print cover needs
+- whether the ebook should be flexible text or fixed-page layout
+
 ## Work Dashboard
 
 Each work should have a single dashboard showing:
@@ -83,6 +117,7 @@ Each work should have a single dashboard showing:
 - manuscript/proof access
 - selected formats and platforms
 - image and cover state
+- specialised output checks
 - price advice
 - local EPUB/PDF files
 - platform packages

@@ -337,6 +337,7 @@ small,
   border-radius: 8px;
   padding: 0 14px;
   background: #fff;
+  max-width: 100%;
 }
 
 .format-choice.is-selected {
@@ -376,6 +377,14 @@ small,
 
 .section-header h3 {
   font-size: 22px;
+}
+
+.section-header.compact {
+  margin: 18px 0 8px;
+}
+
+.section-header.compact h3 {
+  font-size: 18px;
 }
 
 .button-row {
@@ -424,7 +433,8 @@ small,
 .friendly-plan,
 .change-log,
 .source-list,
-.chat-messages {
+.chat-messages,
+.special-checks {
   display: grid;
   gap: 10px;
 }
@@ -493,8 +503,15 @@ small,
 }
 
 .source-panel,
-.chat-panel {
+.chat-panel,
+.special-checks {
   margin-top: 18px;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .source-item {
@@ -734,6 +751,7 @@ pre {
   .book-item,
   .choice-grid,
   .hero-panel,
+  .check-grid,
   .next-rail {
     grid-template-columns: 1fr;
   }

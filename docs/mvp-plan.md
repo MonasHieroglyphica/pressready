@@ -62,6 +62,8 @@ Build a local-first web app that imports one or more `.docx` or `.txt` manuscrip
 - Create simple in-app cover concepts and decorative elements for draft review.
 - Add image ownership, credit, crop, and print-quality prompts.
 - Add draft pricing advice based on format, colour/B&W, book type, page count, platform and later live comparable-title research.
+- Add specialised checks for graphic novels/comics, photo books, cookbooks, academic books, workbooks and large print.
+- Add planning outputs for fixed-layout EPUB, web book, comic/image package and print upload package.
 
 ## Phase 6: Validation
 

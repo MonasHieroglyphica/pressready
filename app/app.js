@@ -276,18 +276,36 @@ function syncSimplePlan() {
   const imageMode = document.querySelector("#simpleImageSelect").value;
 
   document.querySelector("#platformSelect").value = platform === "ingram" ? "ingram" : "kdp";
-  document.querySelector("#formatSelect").value = format;
+  document.querySelector("#formatSelect").value = format === "special" ? "paperback" : format;
   document.querySelector("#interiorSelect").value = imageMode;
 
-  if (state.bookType === "illustrated" || state.bookType === "children") {
+  if (["graphicNovel", "photoBook"].includes(state.bookType)) {
+    document.querySelector("#trimSelect").value = "7x10";
+    document.querySelector("#bleedSelect").value = "bleed";
+    document.querySelector("#ebookLayoutSelect").value = "fixed";
+    state.selectedFormats.add("fixedEpub");
+    state.selectedFormats.add("comicPackage");
+    state.selectedFormats.add("podPackage");
+  } else if (state.bookType === "illustrated" || state.bookType === "children" || state.bookType === "cookbook") {
     document.querySelector("#trimSelect").value = "7x10";
     document.querySelector("#bleedSelect").value = imageMode === "color" ? "bleed" : "none";
+    document.querySelector("#ebookLayoutSelect").value = "fixed";
   } else if (state.bookType === "workbook") {
     document.querySelector("#trimSelect").value = "8.5x11";
     document.querySelector("#bleedSelect").value = "none";
+    document.querySelector("#ebookLayoutSelect").value = "fixed";
+  } else if (state.bookType === "largePrint") {
+    document.querySelector("#trimSelect").value = "6x9";
+    document.querySelector("#bleedSelect").value = "none";
+    document.querySelector("#ebookLayoutSelect").value = "reflowable";
+  } else if (state.bookType === "academic") {
+    document.querySelector("#trimSelect").value = "6x9";
+    document.querySelector("#bleedSelect").value = "none";
+    document.querySelector("#ebookLayoutSelect").value = "reflowable";
   } else {
     document.querySelector("#trimSelect").value = "6x9";
     document.querySelector("#bleedSelect").value = "none";
+    document.querySelector("#ebookLayoutSelect").value = "reflowable";
   }
 
   if (platform === "local") {
@@ -335,11 +353,12 @@ function inferPlanFromChat(message) {
   const mentionsKdp = lower.includes("kdp") || lower.includes("amazon") || lower.includes("kindle");
   const mentionsIngram = lower.includes("ingram");
   const mentionsLocalOnly = lower.includes("local") && !mentionsKdp && !mentionsIngram;
+  const bookType = inferBookType(lower);
   const plan = {
     platform: mentionsIngram && mentionsKdp ? "both" : mentionsIngram ? "ingram" : mentionsLocalOnly ? "local" : "kdp",
-    format: lower.includes("paperback") ? "paperback" : lower.includes("hardback") || lower.includes("hardcover") ? "hardcover" : lower.includes("ebook") || lower.includes("kindle") ? "ebook" : "paperback",
-    imageMode: lower.includes("colour") || lower.includes("color") || lower.includes("illustration") || lower.includes("image") ? "color" : "bw",
-    bookType: lower.includes("children") ? "children" : lower.includes("poetry") ? "poetry" : lower.includes("workbook") || lower.includes("manual") ? "workbook" : lower.includes("omnibus") || lower.includes("collected") || lower.includes("illustrat") ? "illustrated" : "novel",
+    format: lower.includes("special") || ["graphicNovel", "photoBook"].includes(bookType) ? "special" : lower.includes("paperback") ? "paperback" : lower.includes("hardback") || lower.includes("hardcover") ? "hardcover" : lower.includes("ebook") || lower.includes("kindle") ? "ebook" : "paperback",
+    imageMode: lower.includes("colour") || lower.includes("color") || lower.includes("illustration") || lower.includes("image") || ["graphicNovel", "photoBook", "children", "cookbook"].includes(bookType) ? "color" : "bw",
+    bookType,
     formats: new Set()
   };
 
@@ -348,6 +367,12 @@ function inferPlanFromChat(message) {
   if (lower.includes("hardback") || lower.includes("hardcover")) plan.formats.add("hardcover");
   if (lower.includes("pdf")) plan.formats.add("localPdf");
   if (lower.includes("epub")) plan.formats.add("localEpub");
+  if (lower.includes("web")) plan.formats.add("webBook");
+  if (["graphicNovel", "photoBook"].includes(bookType)) {
+    plan.formats.add("fixedEpub");
+    plan.formats.add("comicPackage");
+    plan.formats.add("podPackage");
+  }
   if (plan.formats.size === 0) plan.formats.add(plan.format);
   if (plan.platform === "local") {
     plan.formats.add("localPdf");
@@ -361,13 +386,32 @@ function inferPlanFromChat(message) {
   return plan;
 }
 
+function inferBookType(lower) {
+  if (lower.includes("graphic novel") || lower.includes("comic") || lower.includes("manga")) return "graphicNovel";
+  if (lower.includes("photo book") || lower.includes("photobook") || lower.includes("art book") || lower.includes("catalogue") || lower.includes("catalog")) return "photoBook";
+  if (lower.includes("cookbook") || lower.includes("recipe")) return "cookbook";
+  if (lower.includes("children")) return "children";
+  if (lower.includes("poetry") || lower.includes("poem")) return "poetry";
+  if (lower.includes("academic") || lower.includes("footnote") || lower.includes("endnote") || lower.includes("reference")) return "academic";
+  if (lower.includes("large print")) return "largePrint";
+  if (lower.includes("audio") || lower.includes("narration") || lower.includes("script")) return "audiobook";
+  if (lower.includes("workbook") || lower.includes("manual")) return "workbook";
+  if (lower.includes("omnibus") || lower.includes("collected") || lower.includes("illustrat")) return "illustrated";
+  if (lower.includes("non-fiction") || lower.includes("nonfiction")) return "nonfiction";
+  return "novel";
+}
+
 function buildChatReply(plan) {
   const formatLabels = Array.from(plan.formats).map((key) => ({
     paperback: "paperback",
     ebook: "ebook",
     hardcover: "hardback",
     localPdf: "local PDF",
-    localEpub: "local EPUB"
+    localEpub: "local EPUB",
+    fixedEpub: "fixed-layout EPUB",
+    webBook: "web book",
+    comicPackage: "comic/image package",
+    podPackage: "print upload package"
   }[key])).filter(Boolean).join(", ");
   const platformLabels = {
     kdp: "Amazon KDP",
@@ -1174,6 +1218,10 @@ function getRequiredOutputs(profile) {
   const extras = [];
   if (state.selectedFormats.has("localPdf")) extras.push("Local PDF proof source");
   if (state.selectedFormats.has("localEpub")) extras.push("Local EPUB");
+  if (state.selectedFormats.has("fixedEpub")) extras.push("Fixed-layout EPUB source for visual pages");
+  if (state.selectedFormats.has("webBook")) extras.push("Web book package");
+  if (state.selectedFormats.has("comicPackage")) extras.push("Ordered image/comic page package");
+  if (state.selectedFormats.has("podPackage")) extras.push("Print upload package checklist");
 
   if (profile.platform === "kdp" && profile.format === "ebook") {
     return ["EPUB ebook interior", "Cover image for store display", "Metadata matched to title and author", ...extras];
@@ -1218,7 +1266,7 @@ function runPlatformChecks(profile) {
       checks.push(...checkOptionalEbookCover());
     }
 
-    return checks;
+    return [...checks, ...runSpecialFormatChecks(profile)];
   }
 
   checks.push(ruleCheck("Interior file", "Print output should be generated as a single-page interior PDF, not spreads. PressReady currently generates print-layout HTML for testing.", "warning"));
@@ -1246,6 +1294,48 @@ function runPlatformChecks(profile) {
   }
 
   checks.push(...checkPrintCover());
+
+  return [...checks, ...runSpecialFormatChecks(profile)];
+}
+
+function runSpecialFormatChecks(profile) {
+  const checks = [];
+  const visualTypes = ["graphicNovel", "photoBook", "children", "illustrated", "cookbook", "workbook"];
+  const visualBook = visualTypes.includes(state.bookType);
+  const imageCount = state.assets.filter((asset) => ["image", "decoration"].includes(asset.type)).length;
+
+  if (!visualBook && state.selectedFormats.has("fixedEpub")) {
+    checks.push(ruleCheck("Fixed-page ebook", "Fixed-page ebooks are best for visual books. For ordinary prose, a flexible ebook is usually safer.", "warning"));
+  }
+
+  if (["graphicNovel", "photoBook"].includes(state.bookType)) {
+    checks.push(ruleCheck("Page image sequence", "Visual books need every page image in the correct order before the final proof.", imageCount > 0 ? "warning" : "blocker"));
+    checks.push(ruleCheck("Text inside images", "Speech bubbles, captions and labels must stay readable on phone screens and in print.", "warning"));
+    checks.push(ruleCheck("Full-page artwork", "Full-page art may be cropped at the page edge. PressReady should ask you to approve every important crop.", "warning"));
+    checks.push(ruleCheck("Colour consistency", "Artwork should be checked for dark pages, low contrast, colour shifts and mismatched black levels.", "warning"));
+    checks.push(ruleCheck("Image rights", "Every page image, cover image and decorative element needs an ownership or licence decision.", "blocker"));
+  }
+
+  if (state.bookType === "photoBook") {
+    checks.push(ruleCheck("Photo quality", "Photo books need larger source images than text-heavy books. Small images may look soft in print.", "blocker"));
+  }
+
+  if (state.bookType === "cookbook") {
+    checks.push(ruleCheck("Recipe layout", "Recipes should keep ingredients, method steps, timings and serving notes together across page breaks.", "warning"));
+    checks.push(ruleCheck("Food image match", "Each recipe image should be linked to the correct recipe and checked for credits.", "warning"));
+  }
+
+  if (state.bookType === "academic") {
+    checks.push(ruleCheck("Notes and references", "Footnotes, endnotes, bibliography and image permissions need a dedicated review before export.", "warning"));
+  }
+
+  if (state.bookType === "largePrint") {
+    checks.push(ruleCheck("Large print readability", "Large print editions need larger body text, generous spacing and a fresh page-count check.", "warning"));
+  }
+
+  if (state.bookType === "audiobook") {
+    checks.push(ruleCheck("Audio/script package", "Audiobook output needs a narration script, chapter audio list and audio platform checks. File generation is not implemented yet.", "blocker"));
+  }
 
   return checks;
 }
@@ -1578,9 +1668,18 @@ function getSelectedFormatLabels() {
     ebook: "Ebook",
     hardcover: "Hardback",
     localPdf: "Local PDF",
-    localEpub: "Local EPUB"
+    localEpub: "Local EPUB",
+    fixedEpub: "Fixed-layout EPUB",
+    webBook: "Web book",
+    comicPackage: "Comic/image package",
+    podPackage: "Print upload package"
   };
   return Array.from(state.selectedFormats).map((key) => labels[key]).filter(Boolean).join(", ");
+}
+
+function getBookTypeLabel() {
+  const option = document.querySelector("#bookTypeSelect")?.selectedOptions[0];
+  return option ? option.textContent : "Book";
 }
 
 function getNextAction() {
@@ -1660,6 +1759,7 @@ function renderBookMap() {
 
 function renderAssets() {
   const assetList = document.querySelector("#assetList");
+  renderSpecialImageChecks();
   if (state.assets.length === 0) {
     assetList.innerHTML = `<article class="asset-item"><span class="badge">None</span><div><strong>No image references detected</strong><p>This prototype did not find bracketed image, figure, or photo references.</p></div><input type="checkbox" checked aria-label="No assets to review"></article>`;
     return;
@@ -1675,6 +1775,59 @@ function renderAssets() {
       <input type="checkbox" aria-label="Asset source supplied for ${escapeHtml(asset.label)}">
     </article>
   `).join("");
+}
+
+function renderSpecialImageChecks() {
+  const container = document.querySelector("#specialImageChecks");
+  if (!container) return;
+
+  const checks = getSpecialImageCheckCards();
+  if (checks.length === 0) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="section-header compact">
+      <h3>Special image checks</h3>
+    </div>
+    <div class="check-grid">
+      ${checks.map((check) => `
+        <article class="issue ${check.severity}">
+          <strong>${escapeHtml(check.title)}</strong>
+          <p>${escapeHtml(check.detail)}</p>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+function getSpecialImageCheckCards() {
+  const checks = [];
+  const imageCount = state.assets.filter((asset) => ["image", "decoration"].includes(asset.type)).length;
+
+  if (["graphicNovel", "photoBook"].includes(state.bookType)) {
+    checks.push(warning("Page order matters", "Each page image needs to be in the exact reading order before the proof is made."));
+    checks.push(warning("Important art may be cropped", "Full-page art can lose edges in print. PressReady should ask you to approve every crop."));
+    checks.push(warning("Text inside images must stay readable", "Speech bubbles, labels and captions need to be legible on a phone and in print."));
+    checks.push(blocker("Image rights must be confirmed", "Every cover, page image and decorative element needs an ownership or licence answer."));
+    if (imageCount === 0) checks.push(blocker("No page images found", "A visual book needs page images or placed illustrations before a meaningful proof can be made."));
+  }
+
+  if (state.bookType === "cookbook") {
+    checks.push(warning("Recipes need grouped layout", "Ingredients, method, timings and notes should stay with the correct recipe."));
+    checks.push(warning("Food images need matching", "Each photo should be linked to the right recipe and checked for credit."));
+  }
+
+  if (state.bookType === "academic") {
+    checks.push(warning("Notes need review", "Footnotes, endnotes, bibliography and figure credits need a separate pass."));
+  }
+
+  if (state.bookType === "largePrint") {
+    checks.push(warning("Large print changes page count", "Large print needs bigger type and a fresh proof, not just the same file enlarged."));
+  }
+
+  return checks;
 }
 
 function renderPlatformRules() {
@@ -1970,6 +2123,7 @@ function generateReport() {
     `Detected assets: ${state.assets.length}`,
     `Cover asset: ${state.cover?.fileName || "None"}`,
     `Selected output: ${getProfileLabel(state.profile)}`,
+    `Book shape: ${getBookTypeLabel()}`,
     `Rules last reviewed: ${PLATFORM_RULES.lastReviewed}`,
     "",
     "Required outputs:",
@@ -2128,7 +2282,19 @@ function runPricingAdvisor() {
   let range = "$4.99-$9.99";
   const reasons = [];
 
-  if (format === "ebook") {
+  if (["graphicNovel", "photoBook"].includes(bookType)) {
+    range = format === "ebook" ? "$7.99-$14.99" : "$19.99-$39.99";
+    reasons.push("Visual books usually need a higher price because image-led production and colour printing cost more.");
+    reasons.push("The final price should compare page count, colour quality, binding and similar visual books before launch.");
+  } else if (bookType === "cookbook") {
+    range = format === "ebook" ? "$6.99-$12.99" : "$16.99-$29.99";
+    reasons.push("Cookbooks often support a higher price when recipes, photography and layout feel useful and polished.");
+    reasons.push("Pricing should later compare similar recipe count, photography level and format.");
+  } else if (bookType === "largePrint") {
+    range = "$13.99-$21.99";
+    reasons.push("Large print editions usually cost more because the larger text increases page count.");
+    reasons.push("Final pricing needs a fresh page count after large print layout.");
+  } else if (format === "ebook") {
     range = bookType === "children" || bookType === "illustrated" ? "$5.99-$12.99" : "$3.99-$8.99";
     reasons.push("Ebooks usually need a lower entry price than print editions.");
     reasons.push("The recommendation should later be refreshed with live comparable titles before launch.");
@@ -2296,6 +2462,8 @@ function buildPackageManifest() {
     })),
     plainGoal: state.plainGoal,
     bookType: state.bookType,
+    bookTypeLabel: getBookTypeLabel(),
+    specialImageChecks: getSpecialImageCheckCards(),
     selectedFormats: Array.from(state.selectedFormats),
     profile: state.profile,
     metrics: state.metrics,
