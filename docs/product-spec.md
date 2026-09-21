@@ -1,156 +1,39 @@
-# PressReady Product Spec
+# Product Specification
 
-## Problem
+Status: local-first implementation in progress; inspected 2026-09-21. This specifies intended behaviour, not completed acceptance.
 
-Independent authors often have manuscripts in Word or plain text but do not have the production knowledge required to prepare files for Kindle Direct Publishing or IngramSpark. Existing tools often produce attractive-looking but unreliable proofs, leaving authors to discover formatting errors only after upload rejection or a bad print proof.
+## Content-First Desktop UX
 
-PressReady should reduce that risk by acting like a simple publishing guide with a serious preflight engine behind it.
+PressReady serves authors, editors and small presses preparing reviewed interior proofs using open-source engine dependencies. This does not imply an authorised public open-source release of PressReady. The application is explicitly desktop-only; mobile UX is not an acceptance target. The first screen offers import and a saved local library. Opening a book presents Contents/Files at left, the central TipTap manuscript editor and a contextual guide at right. Book details, history and edition proofs are secondary tools, not a mandatory chat interview.
 
-## Target Users
+Current source includes section creation, renaming/reordering, formatting, lists, links, tables, image insertion, read/edit modes, zoom, autosave feedback, undo, history restoration and proof review. Backend/frontend automated tests and PDF browser download/backend EPUBCheck verification have passed; production-build desktop workflows passed at 1536 x 1024 and 1280 x 900. Broader accessibility and semantic round-trip acceptance require their own evidence. Use ordinary language for author decisions while keeping technical findings inspectable.
 
-- Independent authors publishing fiction or nonfiction
-- Small presses preparing multiple titles
-- Editors or book designers who want faster preflight checks
-- Authors who have used simple formatting tools and were disappointed by the results
+The guide derives specific questions from current content and missing metadata. Authors may accept a narrow correction, retain the original, supply information or defer. Deferral is not approval. Deferred questions are persisted in the project's `answers` under `deferred:<question-id>` keys and survive reopening once the project is saved. The guide supports bounded literal instructions and is not an AI assistant.
 
-## Core Outcome
+## Integrity
 
-The user says what kind of book they want to make, uploads one or more manuscript files and assets, answers plain-English questions, reviews proposed changes, approves a draft proof, receives pricing guidance, and receives platform-specific or local files that are ready to check/upload or clearly marked as blocked with reasons.
+Preserve each source's original bytes, filename, kind, size, warnings and section relationship. DOCX/TXT imports now split sections at credible top-level headings, preserving source linkage and content order; they do not split inside tables or notes. Explicit TXT chapter headings and credible DOCX headings supply boundaries. Sources without credible boundaries remain intact rather than receiving invented chapter structure. Reordering working sections must not rewrite originals. DOCX conversion is semantic rather than lossless; PDF extraction is text-only with no OCR. Supported still-image import does not establish rights clearance or print suitability.
 
-## Non-Goals For MVP
+Save failures must stay visible. A project recovery JSON is not a complete backup of original files, assets and history. Ambiguous edits, rights statements, glossary definitions and index page references must not be invented.
 
-- Full professional cover design
-- Marketplace account integration
-- Direct upload to KDP or IngramSpark
-- Heavy collaborative editing
-- AI rewriting of the manuscript content
-- Replacing professional copyediting
+## Editions And Boundaries
 
-## Core Workflow
+One book may have multiple local/KDP/IngramSpark editions with ebook/paperback/hardcover, page-size, colour and optional ISBN settings. These application choices are not a current platform support catalogue. Builds and approvals concern exact revisions; edits require fresh proofs.
 
-1. Ask what the user wants to make in ordinary language.
-2. Import one manuscript or several source documents.
-3. Compile readable sources into one working manuscript.
-4. Scan and classify content.
-5. Clean text and formatting issues.
-6. Review inferred book structure.
-7. Review or create images, cover concepts, and decorative elements.
-8. Build or confirm front matter.
-9. Build or confirm back matter.
-10. Generate table of contents and navigation.
-11. Translate plain choices into platform settings.
-12. Generate draft proof.
-13. Run deep review.
-14. Recommend a realistic launch price range.
-15. Export local and platform files.
-16. Guide the user through final platform publication, with human approval required.
+Draft inspection is separate from proof approval, and proof approval is separate from final submission. Covers, PDF/X and current platform validation remain missing. Optional AI, pricing research, OCR, professional cover design, direct uploads, accounts, billing, cloud sync, collaboration and specialist fixed-layout outputs are future work, not implemented product promises.
 
-## Simple UX Rule
+## Planned Product Capabilities
 
-The normal interface should not ask the user for production terms such as trim, bleed, gutter, PDF/X, EPUB navigation, or font embedding. The user should see ordinary choices such as paperback, hardback, ebook, colour illustrations, local PDF, and local EPUB. When the user asks what platform or format suits a book, PressReady should give a reasoned recommendation in plain English before applying any setting. Advanced production settings may exist, but they should not be the main path.
+The following goals remain part of the product specification. They are planned phases, not claims of working integrations or production acceptance.
 
-## Chat-Led Intake
+| Goal | Planned behaviour and approval boundary |
+| --- | --- |
+| Image generation and covers | Generate optional illustrations, decorative assets and cover concepts; support uploaded artwork, editing, placement, captions and rights/credits. Develop production ebook covers and print wrap/spine/bleed output with validation. Review generated assets and approve their use before publication. |
+| Pricing research | Research comparable titles by genre, format and market; distinguish observed prices from suggested ranges, account for production/distribution costs and date the evidence. Authors approve the final price. No live pricing research is currently claimed. |
+| Multi-platform publishing | Prepare edition-specific packages and publication guidance for multiple destinations. Where supported, add authenticated submission only with securely managed credentials, an explicit preview of destination/files/metadata/price and final user approval. Preparation must remain useful without publisher credentials. |
+| Searchable work library | Extend the existing local title/author search into a searchable catalogue of works, sources and editions, with status, next actions, performance information, a readable change log and downloadable editions/build history. Existing library/history/proof downloads do not imply this entire dashboard is complete. |
+| Sales and performance dashboards | Import or connect authorised sales/performance data where platform access permits. Show source, scope and last update; distinguish unavailable data from zero sales. Do not promise universal API access or invent metrics. |
+| Graphic novels and fixed layout | Support ordered page artwork, reading order, crops, bleed, embedded-text readability and appropriate fixed-layout ebook/print packages. Validate each format separately rather than treating reflowable EPUB as equivalent. |
+| Notes and scholarly apparatus | Preserve and review notes, references and links; develop controlled footnote/endnote conversion, glossary support and indexes with real edition-specific page references. Existing section kinds/imported notes are not a complete indexing or scholarly-layout engine. |
 
-The app should support a plain-English conversation where the user can describe the book, troubleshoot decisions, ask what platforms the book suits, and ask what to do next. The chat may eventually become the main interface, but the app should keep approval gates and visible checklists so the user can see what has been decided.
-
-The chat should be able to interpret requests such as:
-
-- "I have six Word files that should become an omnibus."
-- "Make each file a separate part."
-- "I want a paperback, Kindle ebook, and local PDF."
-- "Use colour illustrations and help me create a cover."
-- "What platforms would this book suit?"
-
-The chat must present its interpretation back to the user before applying consequential settings.
-
-## Multi-Document Input
-
-PressReady should support several source documents for one work. Each source should keep:
-
-- source filename
-- source order
-- intended role such as part, chapter, appendix, front matter, or back matter
-- readable text status
-- word count
-- warnings
-
-The user should be able to reorder sources before compilation. Generated reports and manifests should preserve the source list.
-
-## Inclusive Output Scope
-
-PressReady should not assume every book is a prose paperback. It should support plain-language requests for specialised works including:
-
-- novels and memoirs
-- illustrated non-fiction
-- graphic novels, comics and manga-style books
-- photo books and art books
-- cookbooks
-- children's books
-- poetry
-- academic or notes-heavy books
-- workbooks and manuals
-- large print editions
-- local PDF/EPUB/web books
-- audiobook or narration/script packages
-
-Specialised outputs may need different checks and different production engines. If PressReady cannot yet generate a final file for a specialised format, it should say so plainly and still prepare the best draft proof, checklist, assets list and validation report it can.
-
-## Visual Book Checks
-
-For visual books, the app should check and ask about:
-
-- page image order
-- missing page images
-- whether artwork can be cropped
-- whether important art reaches the page edge
-- text readability inside images, including captions, labels and speech bubbles
-- image resolution for print and screen
-- colour consistency and contrast
-- image ownership, licence and credits
-- cover image versus full print cover needs
-- whether the ebook should be flexible text or fixed-page layout
-
-## Work Dashboard
-
-Each work should have a single dashboard showing:
-
-- current status and next action
-- manuscript/proof access
-- selected formats and platforms
-- image and cover state
-- specialised output checks
-- price advice
-- local EPUB/PDF files
-- platform packages
-- changelog
-- performance diagnostics when platform reporting is available
-
-## Quality Gates
-
-PressReady should stop final export when it detects serious issues, including:
-
-- Missing book title
-- No body chapters detected
-- Broken heading hierarchy
-- Missing or ambiguous copyright information
-- Images below required print resolution
-- Missing image rights or credit confirmation
-- Unsupported or unembedded fonts in print output
-- EPUB validation failure
-- PDF preflight failure
-- Invalid trim size or margin combination
-- Unresolved author decisions
-
-The user may override some warnings, but must explicitly acknowledge the likely consequence.
-
-## Tone
-
-The product should sound professional, direct, and calm. It should not shame the author or overpromise. It should explain what is wrong, why it matters, and what choices are available.
-
-Example:
-
-> This image is likely too low resolution for print at the selected trim size. You can replace it, mark it ebook-only, reduce its printed size, or continue with a print quality warning.
-
-The user-facing version should be plainer:
-
-> This image may print blurry. You can replace it, use it only in the ebook, make it smaller, or continue with a warning.
+These goals extend to illustrated nonfiction, art/photo books, cookbooks, children's books, poetry, academic works, manuals and large-print editions. Unsupported specialist output must remain a clear limitation with a useful draft/checklist where possible. Optional AI and remote asset generation require opt-in data handling; no manuscript transfer or rewriting occurs merely because a goal appears in the roadmap.

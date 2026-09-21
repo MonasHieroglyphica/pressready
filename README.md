@@ -1,141 +1,49 @@
 # PressReady
 
-PressReady turns a rough manuscript into plain-English publishing steps and platform-aware files for Kindle Direct Publishing, IngramSpark, and local distribution.
+PressReady is a local-first manuscript editing and proofing application built using open-source components. Authors work on their content, resolve specific questions and prepare separate ebook and print proofs. Preserved originals and explicit review take precedence over automatic conversion.
 
-The product is not a blind file converter. Its core promise is quality control: PressReady scans the manuscript, identifies structural and production problems, asks the author for decisions where needed, and only creates final upload files after the proof has passed platform-specific checks or the author has explicitly overridden remaining warnings.
+## Current Status
 
-## Product Promise
+Local testing build verified 2026-09-21. The active application is a desktop-oriented React/TipTap browser workspace in `client/`, backed by local FastAPI in `server/`. It is not a packaged native desktop application. The earlier static prototype remains preserved in `app/`.
 
-From messy manuscript to reviewed proof and ready-to-check files, with no silent guesses.
+| Area | Present in source | Limitation |
+| --- | --- | --- |
+| Editing | Contents/files panels, central TipTap editor, contextual guide, edition proofs | Production-build desktop workflows passed at 1536 x 1024 and 1280 x 900 |
+| Storage | SQLite projects/history and local originals, images and outputs | No cloud sync, accounts, storage encryption or verified backup workflow |
+| Imports | TXT, Mammoth DOCX, credible top-level chapter splitting, PDF text extraction, still images | Not lossless Word conversion; no OCR |
+| PDF | WeasyPrint renderer and basic pypdf inspection; actual PDF browser download verified | Not PDF/X certification or complete visual acceptance |
+| EPUB | EPUB 3 packaging; backend independent EPUBCheck verification passed | Each new output still requires validation; missing/failed validation blocks approval |
+| Approval | Revision-bound builds and output hashes | An approved proof is not an accepted platform submission |
+| Guide | Deterministic local rules and bounded instructions | Optional AI is not implemented |
 
-## Initial Platforms
+**Backend and frontend automated tests have passed; actual PDF browser download and backend EPUBCheck verification have passed. Production-build desktop workflows passed at 1536 x 1024 and 1280 x 900.** See the [verification record](docs/verification.md) for scope and evidence boundaries; test counts change as coverage develops. **No claim of 100% KDP/IngramSpark compliance is supported.** Covers, PDF/X and current platform validation remain missing final-readiness blockers. The backend retains `finalUploadReady: false`, including after proof approval.
 
-- Kindle Direct Publishing ebook
-- Kindle Direct Publishing paperback/hardcover
-- IngramSpark ebook
-- IngramSpark print
+## Local Operation
 
-## Initial Inputs
+From the repository root, use the setup script once to prepare dependencies and build the frontend, then start PressReady in the same terminal:
 
-- Plain text
-- Microsoft Word `.docx`
-- PDF manuscripts, once the production text-extraction engine is added
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1
+```
 
-Later inputs may include Markdown, RTF, Google Docs exports, and existing EPUB files.
+Open [PressReady](http://127.0.0.1:8878) when the server is ready. No second terminal is required. FastAPI serves the built frontend from `dist/` alongside `/api`, on loopback only. The start script runs `npm run build` if `dist/index.html` is missing; it does not automatically rebuild an existing bundle after source edits.
 
-## Initial Outputs
+For frontend development only, run `npm run dev` in a separate terminal and open [the development workspace](http://127.0.0.1:5173); Vite proxies `/api` to the running local backend. Rebuild with `npm run build` when testing updated source through port 8878. Resolve port conflicts without stopping another service.
 
-- Cleaned manuscript package
-- EPUB 3 ebook file
-- Printable local proof source
-- Print-layout source for later PDF rendering
-- Platform readiness report
-- Change log
-- Metadata worksheet
-- Draft price recommendation
+Setup requires Node.js 22 or newer, standard 64-bit Python 3.12 and native WeasyPrint/Pango prerequisites. Scripts use dependency locks and local Java/EPUBCheck tools under ignored `.tools/`; generated runtime files are distinct from the source-controlled scripts. Default setup runs `npm ci` and `npm run build`; `-SkipNpm` is backend-only and `-VerifyOnly` checks the existing installation without reinstalling/building. `scripts/start.ps1 -CheckOnly` checks runtime output without starting another server. `/api/health` reports capabilities, not successful validation of a particular book.
 
-Cover and image creation are now part of the product direction. The browser prototype can create simple test covers and decorative placeholders; production use still needs a proper asset generator, rights tracking, crop tools, and print-quality validation.
+## Data And Privacy
 
-## Guiding Principles
+`PRESSREADY_DATA_DIR` selects the library directory. The default `.pressready/` beneath the repository contains `pressready.sqlite3`, `blobs/` and `outputs/`. **This checkout is inside OneDrive: configure a private, non-synchronised directory before using real manuscripts.** Local-only application networking does not prevent operating-system synchronisation or backup.
 
-- Do not silently invent structure.
-- Ask before making ambiguous changes.
-- Keep a visible change log.
-- Block final export when serious publication errors remain.
-- Support deliberate override, but make the risk plain.
-- Treat ebook and print as different production targets.
-- Prefer boring, compliant output over decorative templates.
+Keep the service on loopback. There is no multi-user authentication; do not expose it through LAN sharing, tunnels or public proxies. No hosted deployment, accounts or credentials are part of this phase. Never commit private manuscripts, libraries, outputs or secrets.
 
-## Project Status
+## Documentation
 
-This repository currently contains the product planning foundation for PressReady and a first local prototype in `app/`.
+- [Product specification](docs/product-spec.md) and [workflow](docs/workflow.md).
+- [Architecture](docs/architecture.md) and [formal acceptance checklist](docs/acceptance-checklist.md).
+- [Testing guide](docs/testing-guide.md) and [platform validation boundaries](docs/platform-requirements.md).
+- [Roadmap](docs/mvp-plan.md), [repository notes](docs/repository.md), [decision log](docs/decision-log.md) and [handoff](CODEX_HANDOFF.md).
 
-Open `app/index.html` in a browser to try the prototype. It imports plain text and DOCX manuscripts, detects a provisional book map, proposes cleanup actions, flags production issues, reviews image references, collects front/back matter basics, selects a publishing target, runs platform checks, runs text quality checks, produces a proof gate report, and can generate first-pass production assets.
-
-The visible interface is now organised around a simple book dashboard and publishing guide: describe the book, ask what route suits it, upload text, answer questions, review the draft, receive price advice, prepare files, and follow a publishing guide. Production details remain available in an advanced section but are not the normal user path.
-
-The manuscript upload step can accept multiple source files. The prototype compiles readable text/DOCX sources into a single working manuscript, records the source order, allows simple reordering, and includes the source list in reports and manifests. PDF source files are accepted but blocked until the production PDF text-extraction engine exists.
-
-The start screen uses a single plain-English guide intake rather than separate instruction boxes. In this browser prototype it is a deterministic local planner rather than a live AI assistant: it interprets common requests such as omnibus, paperback, Kindle ebook, local PDF, IngramSpark, colour illustrations and hardback, answers platform-suitability questions with reasons, then applies the suggested settings only after user approval.
-
-DOCX support currently extracts readable manuscript text, likely heading paragraphs, and embedded image placements. Full Word styling, footnotes/endnotes, comments, tracked changes, and image resolution checks are later production tasks.
-
-The prototype can also download:
-
-- A proof gate report as plain text
-- A package manifest as JSON
-- An internal HTML proof when blocking decisions have been resolved
-- A basic EPUB 3 package for ebook targets
-- A local EPUB even when the main edition is print
-- A local PDF source file that can be printed to PDF from the browser
-- A print-layout HTML source file for print targets
-- A bundled ZIP test package with manifest, report, proof, and source assets
-
-The internal proof and print layout are deliberately marked as not upload-ready. Final KDP/IngramSpark export still requires external EPUB validation, proper print PDF generation, PDF preflight, and cover asset validation.
-
-## Current Rules Engine
-
-The prototype includes an early in-browser rules engine with platform profiles for:
-
-- KDP ebook
-- KDP paperback
-- KDP hardcover
-- IngramSpark ebook
-- IngramSpark paperback
-- IngramSpark hardcover
-
-It records required outputs, selected trim size, bleed status, interior type, ebook layout, estimated page count, KDP margin warnings, IngramSpark ebook asset requirements, print PDF requirements, and image-related blockers.
-
-The user interface avoids those production terms in the normal flow. Plain choices such as paperback, ebook, colour illustrations, local PDF, and local EPUB are translated into these settings internally.
-
-The prototype now recognises a wider set of book shapes, including graphic novels/comics, photo or art books, cookbooks, academic or notes-heavy books, large print editions, workbooks, children's books and audiobook/script packages. Visual book choices add checks for page image order, crop risk, text readability inside images, colour consistency, image rights, and source-image quality. Some specialised outputs are planning/checklist items in this static prototype rather than final production files.
-
-Rules were last reviewed on 2026-08-02 against official KDP and IngramSpark guidance. These rules must remain versioned and periodically reviewed.
-
-## Current Quality Checks
-
-The prototype can flag:
-
-- Common spelling errors from a built-in starter list
-- Repeated words
-- Repeated spaces
-- Spacing before punctuation
-- Unmatched straight double quotes
-- Placeholder text such as TODO or INSERT
-- Possible missing terminal punctuation
-- Page-number references that may be unsafe for ebook output
-
-These checks are a first pass only. A production version needs a full proofreading engine, a larger dictionary, author style settings, and in-app correction tools.
-
-## Current Export Engine
-
-The prototype can generate a basic EPUB 3 package in the browser. The EPUB includes:
-
-- `mimetype`
-- `META-INF/container.xml`
-- `EPUB/package.opf`
-- `EPUB/nav.xhtml`
-- `EPUB/content.xhtml`
-- `EPUB/styles/book.css`
-
-It can also generate print-layout HTML using the selected trim size, bleed setting, and margin guidance. This is a layout source for PDF production, not the final PDF itself.
-
-The app also includes tester shortcuts:
-
-- embedded clean and messy sample manuscripts
-- embedded omnibus sample from two source documents
-- generated 1600 x 2560 JPG test cover
-- safe text-fix pass for simple spelling, spacing, repeated-word, and punctuation-spacing issues
-- test package ZIP export
-
-Before PressReady can truthfully claim upload-ready export, the next required work is:
-
-- EPUBCheck integration or equivalent validation
-- Kindle Previewer / platform preview workflow
-- PDF renderer
-- PDF preflight checks
-- font embedding checks
-- image extraction and effective DPI checks
-- cover file validation
-
-See `docs/testing-guide.md` for the current test plan.
+Open-source refers to the engine and supporting component dependencies, not a decision to publish or license PressReady itself as open source. Dependency notices and redistribution obligations remain relevant; public release, repository licensing, account creation and deployment require separate decisions.

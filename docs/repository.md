@@ -1,45 +1,9 @@
 # Repository Notes
 
-PressReady is now intended to be maintained as a git repository.
+Workspace: `C:\Users\aefre\OneDrive\bookapp`. The recorded remote is [MonasHieroglyphica/pressready](https://github.com/MonasHieroglyphica/pressready); inspect current Git configuration/status before drawing conclusions about synchronisation or hosted contents.
 
-## Local Repository
+`client/` and `server/` contain the local-first implementation. Backend/frontend automated tests have passed; production-build desktop workflows passed. `app/` is the preserved static prototype; `samples/` contains existing fixtures. `scripts/` holds portable setup/runtime launchers, with exact dependencies in the existing locks. Downloaded/generated `.tools/` runtime state remains ignored, separate from versioned script source. See `verification.md` for verified scope.
 
-The working project folder is:
+Review and commit authorised PressReady changes at session close, then push to the existing remote as requested by the user; preserve concurrent work. No deployment is part of this phase. Private `.pressready/` runtime data is not source. Configure a non-synchronised library because this checkout is inside OneDrive; synchronisation is not a verified SQLite backup.
 
-`C:\Users\aefre\OneDrive\bookapp`
-
-The default branch should be `main`.
-
-## Remote Repository
-
-The GitHub remote is:
-
-`https://github.com/MonasHieroglyphica/pressready`
-
-The repository is currently public. The local `main` branch tracks `origin/main`.
-
-The clone URL is:
-
-```powershell
-git clone https://github.com/MonasHieroglyphica/pressready.git
-```
-
-If the remote ever needs to be reconnected manually:
-
-```powershell
-git remote add origin https://github.com/MonasHieroglyphica/pressready.git
-git push -u origin main
-```
-
-## Current Commit
-
-The local repository was initialised on branch `main` with these initial commits:
-
-- `f50a929 Initial PressReady prototype`
-- `de96618 Document repository setup`
-
-Because the repository lives inside OneDrive, the project folder itself should sync between devices where OneDrive is available. For robust software development, GitHub or another hosted git remote is still strongly recommended.
-
-## Codex Handoff
-
-See `CODEX_HANDOFF.md` in the repository root for the prompt and working rules to continue PressReady from another Codex instance.
+Open-source engine dependencies do not imply permission or a plan to publish PressReady itself as open source. Any project licence or public distribution decision is separate; applicable third-party notices and obligations still apply.

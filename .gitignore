@@ -27,3 +27,13 @@ pressready-internal-proof.html
 .env
 .env.*
 !.env.example
+
+# Local manuscripts, private library, Python environment and test output
+.pressready/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+test-results/
+playwright-report/
+.tools/

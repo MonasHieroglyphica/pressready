@@ -1,120 +1,30 @@
-# PressReady Testing Guide
+# Testing Guide
 
-This guide describes the current testable product slice.
+**Backend and frontend automated tests have passed. Actual PDF browser download and backend EPUBCheck verification have passed. Production-build desktop workflows passed at 1536 x 1024 and 1280 x 900.** See `verification.md` for the reported verification scope; counts are deliberately not fixed in general documentation. The remaining procedures below support broader acceptance and regression testing. Use a disposable non-synchronised data directory and cleared/synthetic fixtures, never a real author's library.
 
-## Open The App
+After verified setup, inspect current manifests and run the relevant checks using the prepared environment:
 
-Open `app/index.html` in a current Chrome or Edge browser.
+```powershell
+npm test
+npm run build
+python -m pytest tests/backend
+```
 
-## Test Inputs
+Use the prepared Python environment for engine-dependent tests. For runtime smoke checks, prefer `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -CheckOnly`; this loads the required environment without starting another server. Advanced shell use of `scripts/runtime-env.ps1` requires a process permitting scripts. Frontend tests cover domain questions/contracts; backend files cover imports, integrity and exports. Record each new run separately. Missing engines, skipped tests and mocked execution must be distinguished from actual renderer/validator passes.
 
-Use:
+## Integrated QA
 
-- `samples/messy-manuscript.txt` for blocker and warning behavior
-- `samples/clean-test-manuscript.txt` for a mostly clean ebook flow
-- Any `.docx` manuscript for DOCX extraction testing
+1. Run standard setup/start and verify the built frontend and API together at `http://127.0.0.1:8878`, with no required second terminal. Test missing-bundle build behaviour separately; rebuild after source changes so QA does not inspect stale `dist/`. Vite port 5173 is optional developer mode. Verify local health/runtime capabilities, then import clean/messy TXT, representative DOCX, text/scanned PDF and image fixtures. Compare original bytes and extraction findings.
+2. Edit/reorder/switch sections; exercise formatting, tables, images, captions, links and notes. Reopen and compare content/identifiers.
+3. Exercise guide answers, stale questions, retained/deferred changes and unsupported instructions without silent rewrites.
+4. Interrupt saves, trigger two-window revision conflicts, test recovery and restore; verify no silent overwrite or erased history.
+5. Generate actual PDF/EPUB, inspect rendered content and validator reports, compare previews/downloads and record hashes.
+6. Test error/missing-validator/stale-revision/tampered-file approval rejection; distinguish draft from approved download.
+7. Inspect supported desktop window sizes, keyboard navigation, focus, modal behaviour and accessible status messages. The application is desktop-only; mobile testing is outside scope.
+8. Observe network behaviour after dependencies are installed; verify no manuscript/asset transfer to external services.
 
-## Core Flow To Test
+Security checks must exercise hostile origins/hosts, non-local requests, oversized/malformed archives, unsafe HTML, path traversal, cross-book references, remote/local-file renderer fetching and resource exhaustion. Test crash/disk-full behaviour and consistent database-plus-files backup/restore.
 
-1. Import a manuscript.
-2. Run the scan.
-3. Review cleanup proposals.
-4. Approve or inspect the proposed book map.
-5. Review image and asset references.
-6. Enter front/back matter metadata.
-7. Select platform and format.
-8. Add a cover file if testing ebook cover requirements.
-9. Run the quality review.
-10. Generate the proof report.
-11. Go to Export.
-12. Run export validation.
-13. Download the manifest.
-14. For ebook targets, download EPUB.
-15. For print targets, download print layout.
+Separately smoke-test `app/index.html` and its existing samples/exports without modifying the prototype. Legacy success is not new-application or current-platform verification.
 
-## Fast Test Flow
-
-1. Open `app/index.html`.
-2. Select **Load clean sample**.
-3. Review and approve cleanup.
-4. Approve the book map.
-5. Approve the asset plan.
-6. Confirm the prefilled front/back matter.
-7. Select KDP ebook.
-8. Select **Generate test cover JPG**.
-9. Run the quality check.
-10. Apply safe fixes if any warnings appear.
-11. Approve quality review.
-12. Generate the proof report.
-13. Run export validation.
-14. Download the manifest.
-15. Download EPUB.
-16. Download test package.
-
-## Expected Current Outputs
-
-- Proof gate report: `.txt`
-- Package manifest: `.json`
-- Ebook target: `.epub`
-- Print target: `-print-layout.html`
-- Test bundle: `-pressready-test-package.zip`
-
-## What Counts As Passing In This Build
-
-The app is ready for product testing when:
-
-- Text and DOCX import do not crash
-- The staged workflow can be completed
-- Blockers are visible before export
-- Platform checks change when profile options change
-- Quality checks flag obvious problems
-- Cover metadata is shown when a cover file is selected
-- Generated test cover satisfies the current ebook cover dimension test
-- Safe fixes update the editable manuscript text
-- Manifest downloads and contains profile/check data
-- EPUB downloads for ebook targets after blockers are cleared
-- Print layout downloads for print targets after decision blockers are cleared
-- Test package ZIP downloads and contains manifest/report/proof/source files
-
-## Known Limits
-
-The app must not yet claim final upload readiness.
-
-Still required before real KDP/IngramSpark submission:
-
-- EPUBCheck validation
-- Kindle Previewer or equivalent preview workflow
-- PDF rendering
-- PDF/X or print preflight
-- font embedding checks
-- cover PDF dimension validation
-- image extraction and effective DPI checks
-- footnote/endnote preservation checks
-- tracked changes and comments handling
-
-## Suggested Smoke Test
-
-Use `samples/clean-test-manuscript.txt`.
-
-For KDP ebook:
-
-1. Import the file.
-2. Approve cleanup.
-3. Approve structure.
-4. Approve assets.
-5. Enter title, author, imprint, copyright year, language, and optional ISBN.
-6. Choose KDP ebook.
-7. Run and approve quality review.
-8. Generate report.
-9. Run export validation.
-10. Download manifest.
-11. Download EPUB.
-
-For print:
-
-1. Change output format to paperback.
-2. Choose 6 x 9 in and no bleed.
-3. Run export validation.
-4. Download print layout.
-
-The print layout is a PDF source, not a final upload PDF.
+Record date, reviewer, exact working-tree state, environment/tool versions, fixture, command/manual steps, expected/actual result, report/screenshot/output hash and pass/fail/blocked/not-run status. Re-run affected checks after concurrent changes. Use the formal acceptance checklist for sign-off.

@@ -1,104 +1,20 @@
-# Platform Requirements
+# Platform Validation Boundaries
 
-This document records the platform-specific assumptions PressReady should validate against. Requirements can change, so these checks must be versioned and periodically reviewed against official KDP and IngramSpark documentation.
+This is a gap register, not current KDP/IngramSpark submission guidance. Current platform-rule research and final submission validation remain outstanding. Numerical rules must be checked against official guidance for the exact product before implementation/submission.
 
-## KDP Ebook
+The legacy ruleset records an earlier 2026-08-02 review. That historical date does not establish current validity or imply those rules are implemented in the new backend.
 
-Likely outputs:
+| Area | Present in source | Missing final-readiness evidence/capability |
+| --- | --- | --- |
+| EPUB | Packaging and backend independent EPUBCheck verification passed | Current platform checks, validation of each new output, reader/preview and accessibility review |
+| PDF interior | WeasyPrint, basic pypdf checks and actual PDF browser download verified | Complete preflight, appropriate gutter/bleed/binding rules and physical proof review |
+| PDF/X | No certified conformance implementation | Applicable conformance target, output-intent/colour handling and independent validation |
+| Covers | No complete production cover engine | Ebook cover and print wrap/spine/bleed/barcode validation as applicable |
+| Images | Private references and approximate resolution checks | Final placement, crop, colour, rights and edition-specific verification |
+| Platform catalogue | Destination, format and page-size choices | Current authoritative support matrix and rules |
 
-- EPUB
-- DOCX, where appropriate
-- KPF workflow support later
+**Covers, PDF/X and current platform validation are missing final-submission blockers.** Do not assume every platform requires the same PDF/X variant; applicability must be researched. EPUBCheck success and PDF readability do not guarantee publisher acceptance.
 
-Checks:
+Future rules must record identifier, product scope, official source URL, review/source dates, version, applicability, severity and automated/manual evidence. Preserve unknown/unperformed states; never turn missing evidence into a pass. Record engine versions, project revision and output hash.
 
-- Valid ebook navigation
-- Working table of contents
-- No print-only layout assumptions
-- Images optimized for ebook
-- Links checked
-- Front matter and back matter ordered sensibly
-- No hidden Word artifacts
-
-## KDP Print
-
-Likely output:
-
-- Print-ready interior PDF
-
-Checks:
-
-- Correct trim size
-- Correct margins and gutter
-- Page count compatible with selected format
-- Embedded fonts
-- No low-resolution images
-- No text outside safe area
-- Bleed handled correctly where required
-- Blank pages intentional
-- Page numbering correct
-
-## IngramSpark Ebook
-
-Likely output:
-
-- EPUB 3
-
-Checks:
-
-- EPUB 3 validity
-- Navigation document present
-- Cover image supplied separately where required
-- Metadata complete
-- Image references valid
-- Accessibility fields considered
-
-## IngramSpark Print
-
-Likely output:
-
-- Print-ready PDF, with PDF/X compliance target where appropriate
-
-Checks:
-
-- Trim size matches product setup
-- Interior PDF has correct page size
-- Fonts embedded
-- Images suitable for print
-- Bleed and margins correct
-- Color handling appropriate for interior type
-- Page count and binding constraints satisfied
-- No crop marks unless specifically required
-
-## Validation Tooling Candidates
-
-- EPUBCheck for EPUB validation
-- PDF preflight tooling for PDF/X, fonts, trim, bleed, and image resolution
-- DOCX parser for manuscript structure
-- HTML/CSS layout engine for EPUB and print generation
-- Image processing library for DPI, dimensions, and color checks
-
-## Policy
-
-PressReady should prefer official platform guidance over assumptions. If a requirement is uncertain, the app should label the check as advisory rather than definitive.
-
-## Current Prototype Rules
-
-As of 2026-08-02, the prototype contains a small versioned rules engine in `app/app.js`.
-
-It checks:
-
-- Platform: KDP or IngramSpark
-- Format: ebook, paperback, or hardcover
-- Trim size
-- Bleed or no bleed
-- Interior type
-- Ebook layout
-- Required output assets
-- Estimated page count
-- KDP inside margin guidance by page count
-- KDP bleed sizing guidance
-- IngramSpark ebook EPUB/JPG requirements
-- Print image review blockers
-
-It can now produce a basic EPUB 3 package and print-layout HTML source. It does not yet run EPUBCheck, produce print-ready PDF, produce PDF/X output, preflight PDF files, or validate cover files. These must be implemented before PressReady can truthfully claim upload-ready export.
+Technical errors block proof approval; warnings do not confer compliance. Draft access differs from approval, and approved proof download differs from a final upload package. Retain `finalUploadReady: false`. Never advertise 100% KDP/IngramSpark compliance or guaranteed acceptance.

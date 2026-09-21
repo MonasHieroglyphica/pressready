@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.22,<1
+pydantic>=2.10,<3
+mammoth>=1.9,<2
+beautifulsoup4>=4.13,<5
+nh3>=0.2.21,<1
+defusedxml>=0.7,<1
+tinycss2>=1.4,<2
+weasyprint==70.0
+pypdf>=6.1,<7
+Pillow>=12,<13
+pytest>=8,<10
+httpx>=0.28,<1
